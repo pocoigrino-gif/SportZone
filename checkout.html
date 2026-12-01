@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout Pesanan - SportZone Surakarta</title>
+  <meta name="description" content="Selesaikan pesanan sepatu, jersey, dan perlengkapan olahraga SportZone Surakarta dengan detail pengiriman dan konfirmasi WhatsApp.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo-sportzone-dark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="products" data-header-solid="true">
+
+  <div id="siteHeaderMount"></div>
+
+  <main class="checkout-main">
+    <section class="section checkout-section">
+      <div class="container">
+        <nav class="breadcrumb breadcrumb-dark" aria-label="Breadcrumb">
+          <a href="index.html">Beranda</a>
+          <span>/</span>
+          <a href="products.html">Produk</a>
+          <span>/</span>
+          <span>Checkout</span>
+        </nav>
+
+        <div class="checkout-header">
+          <h1 class="section-title align-left">Sesi Checkout Pesanan</h1>
+          <p class="section-subtitle">Lengkapi data pengiriman dan pilih metode pembayaran sebelum mengirim konfirmasi pesanan ke WhatsApp resmi SportZone.</p>
+        </div>
+
+        <!-- Stepper -->
+        <div class="checkout-stepper" id="checkoutStepper">
+          <div class="step-pill done">
+            <span class="step-dot">✓</span>
+            <span>1. Pilih Produk</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-pill active" id="stepTwoPill">
+            <span class="step-dot">2</span>
+            <span>2. Pengiriman &amp; Pembayaran</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-pill" id="stepThreePill">
+            <span class="step-dot">3</span>
+            <span>3. Konfirmasi WhatsApp</span>
+          </div>
+        </div>
+
+        <!-- Empty Cart State -->
+        <div class="checkout-empty-box" id="checkoutEmptyState" style="display: none;">
+          <h2>Keranjang Belanja Masih Kosong</h2>
+          <p>Silakan pilih sepatu, jersey, bola, atau perlengkapan olahraga terlebih dahulu sebelum melanjutkan ke sesi checkout.</p>
+          <a href="products.html" class="btn btn-primary">Jelajahi Katalog Produk</a>
+        </div>
+
+        <!-- Main Checkout Grid -->
+        <div class="checkout-grid" id="checkoutMainGrid">
+          <form class="checkout-form-panel" id="fullCheckoutForm">
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-step-num">1</span>
+                <h2>Data Pemesan &amp; Penerima</h2>
+              </div>
+              <div class="co-fields-grid">
+                <div class="form-group">
+                  <label for="coName">Nama Lengkap *</label>
+                  <input type="text" id="coName" placeholder="Contoh: Rizky Pratama" required>
+                </div>
+                <div class="form-group">
+                  <label for="coPhone">Nomor WhatsApp Aktif *</label>
+                  <input type="tel" id="coPhone" placeholder="Contoh: 081234567890" required>
+                </div>
+                <div class="form-group co-span-2">
+                  <label for="coEmail">Email (opsional, untuk catatan order)</label>
+                  <input type="email" id="coEmail" placeholder="contoh@email.com">
+                </div>
+              </div>
+            </div>
+
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-step-num">2</span>
+                <h2>Alamat Pengiriman</h2>
+              </div>
+              <div class="co-fields-grid">
+                <div class="form-group co-span-2">
+                  <label for="coStreet">Alamat Lengkap (Jalan / No. Rumah / RT-RW) *</label>
+                  <textarea id="coStreet" rows="2" placeholder="Contoh: Jl. Slamet Riyadi No. 120, RT 02 / RW 05" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="coCity">Kecamatan &amp; Kota/Kabupaten *</label>
+                  <input type="text" id="coCity" placeholder="Contoh: Laweyan, Kota Surakarta" required>
+                </div>
+                <div class="form-group">
+                  <label for="coPostal">Kode Pos</label>
+                  <input type="text" id="coPostal" placeholder="Contoh: 57142">
+                </div>
+              </div>
+            </div>
+
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-step-num">3</span>
+                <h2>Metode Pengiriman</h2>
+              </div>
+              <div class="radio-card-list" id="shippingOptions">
+                <label class="radio-card selected">
+                  <input type="radio" name="shippingMethod" value="ambil-toko" data-fee="0" data-label="Ambil di Toko (Surakarta)" checked>
+                  <div class="radio-card-body">
+                    <div>
+                      <strong>Ambil Langsung di Toko (Surakarta)</strong>
+                      <small>Siap diambil di hari yang sama setelah konfirmasi stok via WhatsApp.</small>
+                    </div>
+                    <span class="radio-price">Gratis</span>
+                  </div>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="shippingMethod" value="kurir-solo" data-fee="10000" data-label="Kurir Lokal Solo Raya">
+                  <div class="radio-card-body">
+                    <div>
+                      <strong>Kurir Lokal Solo Raya (Instan / COD)</strong>
+                      <small>Estimasi tiba hari ini untuk area Surakarta, Sukoharjo, Karanganyar, Boyolali.</small>
+                    </div>
+                    <span class="radio-price">Rp10.000</span>
+                  </div>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="shippingMethod" value="ekspedisi" data-fee="20000" data-label="Ekspedisi Reguler (JNE / J&T / SiCepat)">
+                  <div class="radio-card-body">
+                    <div>
+                      <strong>Ekspedisi Reguler (JNE / J&amp;T / SiCepat)</strong>
+                      <small>Estimasi 2–4 hari kerja untuk pengiriman ke seluruh Indonesia.</small>
+                    </div>
+                    <span class="radio-price">Rp20.000</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-step-num">4</span>
+                <h2>Metode Pembayaran &amp; Catatan</h2>
+              </div>
+              <div class="radio-card-list" id="paymentOptions">
+                <label class="radio-card selected">
+                  <input type="radio" name="paymentMethod" value="Transfer Bank (BCA / BRI / Mandiri)" checked>
+                  <div class="radio-card-body">
+                    <div>
+                      <strong>Transfer Bank (BCA / BRI / Mandiri)</strong>
+                      <small>Nomor rekening resmi dikirimkan saat konfirmasi WhatsApp.</small>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="paymentMethod" value="QRIS / E-Wallet (GoPay, OVO, DANA)">
+                  <div class="radio-card-body">
+                    <div>
+                      <strong>QRIS / E-Wallet (GoPay, OVO, DANA)</strong>
+                      <small>Kode QRIS pembayaran akan dikirimkan oleh admin SportZone.</small>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="paymentMethod" value="COD / Bayar di Tempat (Area Surakarta)">
+                  <div class="radio-card-body">
+                    <div>
+                      <strong>COD / Bayar di Tempat</strong>
+                      <small>Khusus pengambilan di toko atau kurir lokal area Surakarta.</small>
+                    </div>
+                  </div>
+                </label>
+              </div>
+
+              <div class="form-group co-notes-group">
+                <label for="coNotes">Catatan Pesanan (opsional)</label>
+                <textarea id="coNotes" rows="2" placeholder="Contoh: Custom nama punggung RIZKY #10, atau kirim sore hari"></textarea>
+              </div>
+            </div>
+          </form>
+
+          <!-- Order Summary -->
+          <aside class="checkout-summary-panel">
+            <div class="co-card co-summary-sticky">
+              <div class="co-summary-head">
+                <h2>Ringkasan Pesanan</h2>
+                <span class="order-code-badge" id="coOrderCodePreview">#SZ-DRAFT</span>
+              </div>
+
+              <div class="co-items-list" id="coItemsList">
+                <!-- Dirender oleh js/app.js -->
+              </div>
+
+              <div class="co-totals">
+                <div class="co-total-line">
+                  <span>Subtotal (<span id="coItemCount">0</span> item)</span>
+                  <strong id="coSubtotal">Rp0</strong>
+                </div>
+                <div class="co-total-line">
+                  <span>Ongkos Kirim</span>
+                  <strong id="coShippingFee">Gratis</strong>
+                </div>
+                <div class="co-total-line co-grand-total">
+                  <span>Total Pembayaran</span>
+                  <strong id="coGrandTotal">Rp0</strong>
+                </div>
+              </div>
+
+              <button type="submit" form="fullCheckoutForm" class="btn btn-whatsapp btn-full">Buat Pesanan &amp; Kirim ke WhatsApp</button>
+              <a href="products.html" class="co-back-link">← Tambah / Ubah Produk Lain</a>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Order Confirmation / Invoice View -->
+        <div class="co-success-card" id="checkoutSuccessView" style="display: none;">
+          <div class="co-success-icon">✓</div>
+          <span class="hero-eyebrow co-success-tag">Pesanan Siap Dikonfirmasi</span>
+          <h2>Ringkasan Pesanan Anda Berhasil Dibuat</h2>
+          <p>Silakan lanjutkan ke WhatsApp untuk mengirim detail pesanan ini kepada admin SportZone (<strong>+62 882-0055-05152</strong>).</p>
+
+          <div class="co-invoice-box" id="coInvoiceBox">
+            <!-- Diisi otomatis oleh js/app.js -->
+          </div>
+
+          <div class="co-success-actions">
+            <a href="#" id="coReopenWaBtn" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">Kirim / Buka Ulang WhatsApp</a>
+            <button type="button" class="btn btn-primary" id="coCopyInvoiceBtn">Salin Detail Pesanan</button>
+            <a href="products.html" class="btn btn-white co-border-btn">Belanja Lagi</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooterMount"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

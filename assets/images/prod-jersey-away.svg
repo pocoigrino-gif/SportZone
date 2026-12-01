@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Jersey Away White Edition SportZone">
+  <defs>
+    <linearGradient id="bgAway" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6F8FC"/>
+      <stop offset="100%" stop-color="#E9EEF6"/>
+    </linearGradient>
+    <linearGradient id="shirtWhite" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF2F8"/>
+    </linearGradient>
+    <radialGradient id="shadowAway" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(15,23,42,0.18)"/>
+      <stop offset="100%" stop-color="rgba(15,23,42,0)"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bgAway)"/>
+  <ellipse cx="400" cy="515" rx="190" ry="28" fill="url(#shadowAway)"/>
+
+  <g transform="translate(175, 70)">
+    <!-- Sleeves -->
+    <path d="M125,45 L20,115 L58,195 L132,150 Z" fill="url(#shirtWhite)" stroke="#CBD5E1" stroke-width="3"/>
+    <path d="M325,45 L430,115 L392,195 L318,150 Z" fill="url(#shirtWhite)" stroke="#CBD5E1" stroke-width="3"/>
+    <!-- Sleeve Cuffs -->
+    <path d="M20,115 L58,195 L72,186 L34,106 Z" fill="#2F7CFF"/>
+    <path d="M430,115 L392,195 L378,186 L416,106 Z" fill="#2F7CFF"/>
+
+    <!-- Torso -->
+    <path d="M125,45 L178,28 C195,55 255,55 272,28 L325,45 L335,415 C335,428 324,436 310,436 L140,436 C126,436 115,428 115,415 Z" fill="url(#shirtWhite)" stroke="#CBD5E1" stroke-width="3"/>
+
+    <!-- Collar -->
+    <path d="M174,28 C194,68 256,68 276,28 L266,22 C248,54 202,54 184,22 Z" fill="#2B2D42"/>
+    <path d="M180,35 C198,64 252,64 270,35" fill="none" stroke="#F17C20" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Diagonal Athletic Sash -->
+    <path d="M124,185 L332,95 L333,145 L122,235 Z" fill="#2F7CFF"/>
+    <path d="M122,235 L333,145 L333,165 L121,255 Z" fill="#F17C20"/>
+
+    <!-- Side Mesh Stripes -->
+    <rect x="118" y="160" width="12" height="255" rx="6" fill="#2B2D42" opacity="0.85"/>
+    <rect x="320" y="160" width="12" height="255" rx="6" fill="#2B2D42" opacity="0.85"/>
+
+    <!-- Subtle Crest -->
+    <circle cx="272" cy="128" r="18" fill="#2B2D42"/>
+    <polygon points="272,117 281,124 277,136 267,136 263,124" fill="#F17C20"/>
+  </g>
+</svg>

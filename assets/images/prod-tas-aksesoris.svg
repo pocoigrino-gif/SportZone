@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Tas Olahraga, Deker, dan Kaos Kaki SportZone">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6F8FC"/>
+      <stop offset="100%" stop-color="#E9EEF6"/>
+    </linearGradient>
+    <linearGradient id="bagBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2B2D42"/>
+      <stop offset="100%" stop-color="#1A1C2B"/>
+    </linearGradient>
+    <linearGradient id="bagAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2F7CFF"/>
+      <stop offset="100%" stop-color="#1D5ED8"/>
+    </linearGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(15,23,42,0.22)"/>
+      <stop offset="100%" stop-color="rgba(15,23,42,0)"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="360" cy="465" rx="250" ry="34" fill="url(#floorShadow)"/>
+  <ellipse cx="600" cy="472" rx="115" ry="22" fill="url(#floorShadow)"/>
+
+  <!-- Sports Duffel Bag -->
+  <g transform="translate(115, 175)">
+    <!-- Shoulder Strap -->
+    <path d="M85,95 C60,15 390,15 365,95" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round"/>
+    <rect x="175" y="25" width="100" height="22" rx="8" fill="#2F7CFF"/>
+    <!-- Main Cylinder -->
+    <rect x="35" y="75" width="380" height="205" rx="38" fill="url(#bagBody)"/>
+    <!-- Side Pocket -->
+    <rect x="35" y="92" width="76" height="172" rx="26" fill="#23263B" stroke="#3B4261" stroke-width="2"/>
+    <rect x="339" y="92" width="76" height="172" rx="26" fill="#23263B" stroke="#3B4261" stroke-width="2"/>
+    <!-- Center Blue Panel -->
+    <rect x="128" y="98" width="194" height="158" rx="18" fill="url(#bagAccent)"/>
+    <rect x="144" y="118" width="162" height="10" rx="5" fill="#FFFFFF" opacity="0.25"/>
+    <!-- Handles -->
+    <path d="M155,75 C165,30 285,30 295,75" fill="none" stroke="#0F172A" stroke-width="12" stroke-linecap="round"/>
+    <!-- Orange Zipper Accent -->
+    <line x1="125" y1="88" x2="325" y2="88" stroke="#F17C20" stroke-width="5" stroke-linecap="round"/>
+    <rect x="218" y="83" width="18" height="10" rx="3" fill="#FFFFFF"/>
+    <!-- Emblem -->
+    <circle cx="225" cy="182" r="24" fill="#FFFFFF" opacity="0.16"/>
+    <polygon points="225,168 236,177 232,191 218,191 214,177" fill="#F17C20"/>
+  </g>
+
+  <!-- Shin Guard + Athletic Sock -->
+  <g transform="translate(530, 240)">
+    <!-- Long Sock -->
+    <path d="M75,30 L132,30 L132,165 C132,188 158,198 175,204 C188,209 192,226 172,230 L92,230 C74,230 68,215 68,198 Z" fill="#1E293B"/>
+    <rect x="75" y="45" width="57" height="10" fill="#2F7CFF"/>
+    <rect x="75" y="63" width="57" height="6" fill="#F17C20"/>
+    <!-- Shin Guard Front -->
+    <path d="M15,62 C15,44 68,44 68,62 L62,195 C60,214 23,214 21,195 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+    <path d="M25,75 L58,75 L54,178 C53,190 30,190 29,178 Z" fill="url(#bagAccent)"/>
+    <path d="M29,115 L55,102 L54,122 L29,135 Z" fill="#F17C20"/>
+  </g>
+</svg>

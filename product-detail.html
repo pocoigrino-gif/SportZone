@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Produk - SportZone Surakarta</title>
+  <meta name="description" content="Lihat detail spesifikasi, pilihan ukuran, dan harga produk olahraga SportZone Surakarta.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo-sportzone-dark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="products" data-header-solid="true">
+
+  <div id="siteHeaderMount"></div>
+
+  <main class="detail-page-main">
+    <section class="section detail-section">
+      <div class="container">
+        <nav class="breadcrumb breadcrumb-dark" aria-label="Breadcrumb">
+          <a href="index.html">Beranda</a>
+          <span>/</span>
+          <a href="products.html">Produk</a>
+          <span>/</span>
+          <span id="detailBreadcrumbName">Detail Produk</span>
+        </nav>
+
+        <div class="product-detail-grid" id="productDetailContainer">
+          <!-- Diisi oleh js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Produk Lainnya</h2>
+          <div class="title-divider"></div>
+        </div>
+        <div class="products-grid" id="relatedProductsGrid">
+          <!-- Diisi oleh js/app.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooterMount"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
