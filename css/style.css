@@ -438,6 +438,16 @@ button, input, select, textarea {
   box-shadow: var(--shadow-md);
 }
 
+.about-media video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  background-color: #0F172A;
+}
+
 /* 3. Layanan */
 .services-grid {
   display: grid;
