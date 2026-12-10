@@ -59,6 +59,15 @@
     return 'Rp' + Number(amount).toLocaleString('id-ID');
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function loadCart() {
     try {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
@@ -946,6 +955,141 @@
 
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     });
+  }
+
+  // Kritik & Saran Form (contact.html)
+  const feedbackForm = document.getElementById('feedbackForm');
+  const feedbackConfirmation = document.getElementById('feedbackConfirmation');
+  if (feedbackForm) {
+    let currentRating = 4;
+    const ratingLabels = {
+      1: '1 / 5 (Sangat Kurang)',
+      2: '2 / 5 (Kurang)',
+      3: '3 / 5 (Cukup)',
+      4: '4 / 5 (Baik)',
+      5: '5 / 5 (Sangat Puas)'
+    };
+
+    const typeGroup = document.getElementById('feedbackTypeGroup');
+    if (typeGroup) {
+      typeGroup.addEventListener('change', () => {
+        typeGroup.querySelectorAll('.choice-pill').forEach((pill) => {
+          const input = pill.querySelector('input');
+          pill.classList.toggle('selected', Boolean(input && input.checked));
+        });
+      });
+    }
+
+    const targetsGroup = document.getElementById('feedbackTargetsGroup');
+    if (targetsGroup) {
+      targetsGroup.addEventListener('change', () => {
+        targetsGroup.querySelectorAll('.choice-pill').forEach((pill) => {
+          const input = pill.querySelector('input');
+          pill.classList.toggle('selected', Boolean(input && input.checked));
+        });
+      });
+    }
+
+    const ratingGroup = document.getElementById('feedbackRatingGroup');
+    const ratingText = document.getElementById('ratingText');
+    if (ratingGroup) {
+      ratingGroup.addEventListener('click', (e) => {
+        const star = e.target.closest('.star-btn');
+        if (!star) return;
+        currentRating = Number(star.dataset.rating || 4);
+        ratingGroup.querySelectorAll('.star-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.rating) <= currentRating);
+        });
+        if (ratingText) ratingText.textContent = ratingLabels[currentRating];
+      });
+    }
+
+    feedbackForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selectedTypeEl = feedbackForm.querySelector('input[name="feedbackType"]:checked');
+      const feedbackType = selectedTypeEl ? selectedTypeEl.value : 'Kritik';
+      const checkedTargets = Array.from(
+        feedbackForm.querySelectorAll('input[name="feedbackTarget"]:checked')
+      ).map((el) => el.value);
+
+      if (!checkedTargets.length) {
+        showToast('Pilih minimal 1 bagian yang ingin dikritik atau dinilai.');
+        return;
+      }
+
+      const fbName = document.getElementById('fbName').value.trim() || 'Anonim';
+      const fbContact = document.getElementById('fbContact').value.trim();
+      const fbMessage = document.getElementById('fbMessage').value.trim();
+
+      const lines = [
+        `Halo *SportZone*, berikut *${feedbackType}* dari pelanggan:`,
+        '',
+        `*Bagian yang Dinilai:* ${checkedTargets.join(', ')}`,
+        `*Rating Kepuasan:* ${ratingLabels[currentRating]}`,
+        `*Pengirim:* ${fbName}`,
+        ...(fbContact ? [`*Kontak Balasan:* ${fbContact}`] : []),
+        '',
+        '*Isi Masukan:*',
+        fbMessage
+      ];
+
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+      try {
+        const history = JSON.parse(localStorage.getItem('sportzone_feedback_history') || '[]');
+        history.unshift({
+          feedbackType,
+          targets: checkedTargets,
+          rating: currentRating,
+          name: fbName,
+          message: fbMessage,
+          createdAt: new Date().toLocaleString('id-ID')
+        });
+        localStorage.setItem('sportzone_feedback_history', JSON.stringify(history.slice(0, 10)));
+      } catch {
+        // Abaikan jika storage dibatasi
+      }
+
+      const summaryBox = document.getElementById('feedbackSummaryBox');
+      const reopenBtn = document.getElementById('fbReopenWaBtn');
+      if (summaryBox) {
+        summaryBox.innerHTML = `
+          <div class="invoice-meta-grid">
+            <div><small>Jenis Masukan</small><strong>${escapeHtml(feedbackType)}</strong></div>
+            <div><small>Penilaian</small><strong>${escapeHtml(ratingLabels[currentRating])}</strong></div>
+            <div><small>Pengirim</small><strong>${escapeHtml(fbName)}</strong></div>
+            <div><small>Bagian Dinilai</small><strong>${escapeHtml(checkedTargets.join(', '))}</strong></div>
+            <div class="invoice-span-2"><small>Pesan</small><strong>${escapeHtml(fbMessage)}</strong></div>
+          </div>
+        `;
+      }
+      if (reopenBtn) reopenBtn.href = waUrl;
+
+      feedbackForm.style.display = 'none';
+      if (feedbackConfirmation) feedbackConfirmation.style.display = 'block';
+      showToast('Terima kasih! Kritik & saran Anda siap dikirim ke WhatsApp.');
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    const fbResetBtn = document.getElementById('fbResetBtn');
+    if (fbResetBtn) {
+      fbResetBtn.addEventListener('click', () => {
+        feedbackForm.reset();
+        feedbackForm.querySelectorAll('.choice-pill').forEach((pill) => {
+          const input = pill.querySelector('input');
+          pill.classList.toggle('selected', Boolean(input && input.checked));
+        });
+        currentRating = 4;
+        if (ratingGroup) {
+          ratingGroup.querySelectorAll('.star-btn').forEach((btn) => {
+            btn.classList.toggle('active', Number(btn.dataset.rating) <= 4);
+          });
+        }
+        if (ratingText) ratingText.textContent = ratingLabels[4];
+        if (feedbackConfirmation) feedbackConfirmation.style.display = 'none';
+        feedbackForm.style.display = 'block';
+      });
+    }
   }
 
   // Initial render

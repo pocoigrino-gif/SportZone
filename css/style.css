@@ -2408,3 +2408,239 @@ button, input, select, textarea {
   border-color: var(--sz-blue);
   color: var(--sz-white);
 }
+
+/* Customer Service Cards (contact.html) */
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.cs-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sz-white);
+  border: 1px solid var(--sz-border);
+  border-radius: var(--radius-md);
+  padding: 26px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cs-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.cs-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cs-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: rgba(47, 124, 255, 0.1);
+  color: var(--sz-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cs-icon-orange {
+  background-color: rgba(241, 124, 32, 0.12);
+  color: var(--sz-orange);
+}
+
+.cs-icon-green {
+  background-color: rgba(22, 163, 74, 0.12);
+  color: var(--sz-wa);
+}
+
+.cs-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background-color: rgba(22, 163, 74, 0.1);
+  color: var(--sz-wa-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.cs-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--sz-wa);
+}
+
+.cs-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--sz-navy);
+}
+
+.cs-card p {
+  margin: 0 0 20px;
+  font-size: 0.92rem;
+  color: var(--sz-slate);
+  flex: 1;
+}
+
+.btn-sm {
+  padding: 11px 18px;
+  font-size: 0.88rem;
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .cs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Kritik & Saran Section (contact.html) */
+.feedback-card {
+  background-color: var(--sz-white);
+  border: 1px solid var(--sz-border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+.feedback-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.feedback-block {
+  margin-bottom: 22px;
+}
+
+.feedback-block:last-child {
+  margin-bottom: 0;
+}
+
+.feedback-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--sz-navy);
+  margin-bottom: 10px;
+}
+
+.feedback-label small {
+  font-weight: 400;
+  color: var(--sz-slate);
+}
+
+.feedback-type-group,
+.feedback-targets-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--sz-border);
+  background-color: var(--sz-tint);
+  color: var(--sz-navy);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.18s ease;
+}
+
+.choice-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice-pill:hover {
+  border-color: var(--sz-blue);
+  color: var(--sz-blue);
+}
+
+.choice-pill.selected {
+  background-color: var(--sz-blue);
+  border-color: var(--sz-blue);
+  color: var(--sz-white);
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.star-btn {
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #CBD5E1;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.12);
+}
+
+.star-btn.active {
+  color: var(--sz-orange);
+}
+
+.rating-text {
+  margin-left: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sz-slate);
+}
+
+.feedback-confirmation {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.feedback-confirmation h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.feedback-confirmation > p {
+  margin: 0 auto 22px;
+  max-width: 540px;
+  color: var(--sz-slate);
+}
+
+@media (max-width: 900px) {
+  .feedback-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .feedback-card {
+    padding: 24px 20px;
+  }
+}
