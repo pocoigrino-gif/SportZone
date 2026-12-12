@@ -960,8 +960,11 @@
   // Kritik & Saran Form (contact.html)
   const feedbackForm = document.getElementById('feedbackForm');
   const feedbackConfirmation = document.getElementById('feedbackConfirmation');
+  const feedbackProductGrid = document.getElementById('feedbackProductGrid');
+  const feedbackSelectedBanner = document.getElementById('feedbackSelectedBanner');
   if (feedbackForm) {
     let currentRating = 4;
+    let selectedFeedbackProducts = [];
     const ratingLabels = {
       1: '1 / 5 (Sangat Kurang)',
       2: '2 / 5 (Kurang)',
@@ -969,6 +972,91 @@
       4: '4 / 5 (Baik)',
       5: '5 / 5 (Sangat Puas)'
     };
+
+    function renderFeedbackProducts() {
+      if (!feedbackProductGrid) return;
+      feedbackProductGrid.innerHTML = PRODUCTS.map((prod) => {
+        const isSelected = selectedFeedbackProducts.some((item) => item.id === prod.id);
+        return `
+          <div class="fb-prod-card ${isSelected ? 'selected' : ''}" data-fb-prod-id="${prod.id}">
+            <div class="fb-prod-media">
+              <img src="${prod.image}" alt="${escapeHtml(prod.name)}" loading="lazy">
+            </div>
+            <div class="fb-prod-info">
+              <span class="fb-prod-cat">${escapeHtml(prod.categoryLabel)}</span>
+              <div class="fb-prod-name">${escapeHtml(prod.name)}</div>
+              <div class="fb-prod-price">${formatRupiah(prod.price)}</div>
+              <button type="button" class="fb-prod-btn">${isSelected ? '✓ Dipilih' : 'Pilih Produk'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (feedbackSelectedBanner) {
+        if (selectedFeedbackProducts.length) {
+          const chipsHtml = selectedFeedbackProducts
+            .map(
+              (prod) => `
+              <div class="fb-sel-chip">
+                <img src="${prod.image}" alt="${escapeHtml(prod.name)}">
+                <div>
+                  <strong>${escapeHtml(prod.name)}</strong>
+                  <span>${formatRupiah(prod.price)}</span>
+                </div>
+                <button type="button" class="fb-sel-remove" data-fb-remove-id="${prod.id}" aria-label="Hapus ${escapeHtml(prod.name)}">&times;</button>
+              </div>
+            `
+            )
+            .join('');
+
+          feedbackSelectedBanner.style.display = 'block';
+          feedbackSelectedBanner.innerHTML = `
+            <div class="fb-sel-header">
+              <small>Produk yang dipilih untuk dikritik / dikomplain (${selectedFeedbackProducts.length} produk):</small>
+              <button type="button" class="text-link-btn fb-sel-clear" id="fbClearProdBtn">Batalkan Semua</button>
+            </div>
+            <div class="fb-sel-chips">${chipsHtml}</div>
+          `;
+        } else {
+          feedbackSelectedBanner.style.display = 'none';
+          feedbackSelectedBanner.innerHTML = '';
+        }
+      }
+    }
+
+    if (feedbackProductGrid) {
+      feedbackProductGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-fb-prod-id]');
+        if (!card) return;
+        const id = card.dataset.fbProdId;
+        const existingIdx = selectedFeedbackProducts.findIndex((p) => p.id === id);
+        if (existingIdx >= 0) {
+          selectedFeedbackProducts.splice(existingIdx, 1);
+        } else {
+          const found = PRODUCTS.find((p) => p.id === id);
+          if (found) selectedFeedbackProducts.push(found);
+        }
+        renderFeedbackProducts();
+      });
+    }
+
+    if (feedbackSelectedBanner) {
+      feedbackSelectedBanner.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('[data-fb-remove-id]');
+        if (removeBtn) {
+          const id = removeBtn.dataset.fbRemoveId;
+          selectedFeedbackProducts = selectedFeedbackProducts.filter((p) => p.id !== id);
+          renderFeedbackProducts();
+          return;
+        }
+        if (e.target.closest('#fbClearProdBtn')) {
+          selectedFeedbackProducts = [];
+          renderFeedbackProducts();
+        }
+      });
+    }
+
+    renderFeedbackProducts();
 
     const typeGroup = document.getElementById('feedbackTypeGroup');
     if (typeGroup) {
@@ -1021,9 +1109,19 @@
       const fbContact = document.getElementById('fbContact').value.trim();
       const fbMessage = document.getElementById('fbMessage').value.trim();
 
+      const selectedProductsLines = selectedFeedbackProducts.length
+        ? [
+            `*Produk Terkait (${selectedFeedbackProducts.length}):*`,
+            ...selectedFeedbackProducts.map(
+              (prod, idx) => `${idx + 1}. ${prod.name} (${formatRupiah(prod.price)})`
+            )
+          ]
+        : [];
+
       const lines = [
         `Halo *SportZone*, berikut *${feedbackType}* dari pelanggan:`,
         '',
+        ...selectedProductsLines,
         `*Bagian yang Dinilai:* ${checkedTargets.join(', ')}`,
         `*Rating Kepuasan:* ${ratingLabels[currentRating]}`,
         `*Pengirim:* ${fbName}`,
@@ -1039,6 +1137,7 @@
         const history = JSON.parse(localStorage.getItem('sportzone_feedback_history') || '[]');
         history.unshift({
           feedbackType,
+          products: selectedFeedbackProducts.map((p) => p.name),
           targets: checkedTargets,
           rating: currentRating,
           name: fbName,
@@ -1053,12 +1152,16 @@
       const summaryBox = document.getElementById('feedbackSummaryBox');
       const reopenBtn = document.getElementById('fbReopenWaBtn');
       if (summaryBox) {
+        const selectedProdText = selectedFeedbackProducts
+          .map((p) => `${escapeHtml(p.name)} (${formatRupiah(p.price)})`)
+          .join(', ');
         summaryBox.innerHTML = `
           <div class="invoice-meta-grid">
             <div><small>Jenis Masukan</small><strong>${escapeHtml(feedbackType)}</strong></div>
             <div><small>Penilaian</small><strong>${escapeHtml(ratingLabels[currentRating])}</strong></div>
             <div><small>Pengirim</small><strong>${escapeHtml(fbName)}</strong></div>
             <div><small>Bagian Dinilai</small><strong>${escapeHtml(checkedTargets.join(', '))}</strong></div>
+            ${selectedFeedbackProducts.length ? `<div class="invoice-span-2"><small>Produk Terkait (${selectedFeedbackProducts.length})</small><strong>${selectedProdText}</strong></div>` : ''}
             <div class="invoice-span-2"><small>Pesan</small><strong>${escapeHtml(fbMessage)}</strong></div>
           </div>
         `;
@@ -1086,6 +1189,8 @@
           });
         }
         if (ratingText) ratingText.textContent = ratingLabels[4];
+        selectedFeedbackProducts = [];
+        renderFeedbackProducts();
         if (feedbackConfirmation) feedbackConfirmation.style.display = 'none';
         feedbackForm.style.display = 'block';
       });
