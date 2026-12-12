@@ -957,14 +957,116 @@
     });
   }
 
-  // Kritik & Saran Form (contact.html)
-  const feedbackForm = document.getElementById('feedbackForm');
-  const feedbackConfirmation = document.getElementById('feedbackConfirmation');
+  // Separated Kritik, Saran, & Komplain Forms (contact.html)
   const feedbackProductGrid = document.getElementById('feedbackProductGrid');
   const feedbackSelectedBanner = document.getElementById('feedbackSelectedBanner');
-  if (feedbackForm) {
-    let currentRating = 4;
-    let selectedFeedbackProducts = [];
+  let selectedFeedbackProducts = [];
+
+  function renderFeedbackProducts() {
+    if (!feedbackProductGrid) return;
+    feedbackProductGrid.innerHTML = PRODUCTS.map((prod) => {
+      const isSelected = selectedFeedbackProducts.some((item) => item.id === prod.id);
+      return `
+        <div class="fb-prod-card ${isSelected ? 'selected' : ''}" data-fb-prod-id="${prod.id}">
+          <div class="fb-prod-media">
+            <img src="${prod.image}" alt="${escapeHtml(prod.name)}" loading="lazy">
+          </div>
+          <div class="fb-prod-info">
+            <span class="fb-prod-cat">${escapeHtml(prod.categoryLabel)}</span>
+            <div class="fb-prod-name">${escapeHtml(prod.name)}</div>
+            <div class="fb-prod-price">${formatRupiah(prod.price)}</div>
+            <button type="button" class="fb-prod-btn">${isSelected ? '✓ Dipilih' : 'Pilih Produk'}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (feedbackSelectedBanner) {
+      if (selectedFeedbackProducts.length) {
+        const chipsHtml = selectedFeedbackProducts
+          .map(
+            (prod) => `
+            <div class="fb-sel-chip">
+              <img src="${prod.image}" alt="${escapeHtml(prod.name)}">
+              <div>
+                <strong>${escapeHtml(prod.name)}</strong>
+                <span>${formatRupiah(prod.price)}</span>
+              </div>
+              <button type="button" class="fb-sel-remove" data-fb-remove-id="${prod.id}" aria-label="Hapus ${escapeHtml(prod.name)}">&times;</button>
+            </div>
+          `
+          )
+          .join('');
+
+        feedbackSelectedBanner.style.display = 'block';
+        feedbackSelectedBanner.innerHTML = `
+          <div class="fb-sel-header">
+            <small>Produk yang dipilih untuk dikomplain (${selectedFeedbackProducts.length} produk):</small>
+            <button type="button" class="text-link-btn fb-sel-clear" id="fbClearProdBtn">Batalkan Semua</button>
+          </div>
+          <div class="fb-sel-chips">${chipsHtml}</div>
+        `;
+      } else {
+        feedbackSelectedBanner.style.display = 'none';
+        feedbackSelectedBanner.innerHTML = '';
+      }
+    }
+  }
+
+  if (feedbackProductGrid) {
+    feedbackProductGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-fb-prod-id]');
+      if (!card) return;
+      const id = card.dataset.fbProdId;
+      const existingIdx = selectedFeedbackProducts.findIndex((p) => p.id === id);
+      if (existingIdx >= 0) {
+        selectedFeedbackProducts.splice(existingIdx, 1);
+      } else {
+        const found = PRODUCTS.find((p) => p.id === id);
+        if (found) selectedFeedbackProducts.push(found);
+      }
+      renderFeedbackProducts();
+    });
+    renderFeedbackProducts();
+  }
+
+  if (feedbackSelectedBanner) {
+    feedbackSelectedBanner.addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('[data-fb-remove-id]');
+      if (removeBtn) {
+        const id = removeBtn.dataset.fbRemoveId;
+        selectedFeedbackProducts = selectedFeedbackProducts.filter((p) => p.id !== id);
+        renderFeedbackProducts();
+        return;
+      }
+      if (e.target.closest('#fbClearProdBtn')) {
+        selectedFeedbackProducts = [];
+        renderFeedbackProducts();
+      }
+    });
+  }
+
+  function wirePillSelection(container) {
+    if (!container) return;
+    container.addEventListener('change', () => {
+      container.querySelectorAll('.choice-pill').forEach((pill) => {
+        const input = pill.querySelector('input');
+        pill.classList.toggle('selected', Boolean(input && input.checked));
+      });
+    });
+  }
+
+  function initFeedbackForm(cfg) {
+    const form = document.getElementById(cfg.formId);
+    const confirmBox = document.getElementById(cfg.confirmId);
+    const targetsGroup = document.getElementById(cfg.targetsGroupId);
+    if (!form) return;
+
+    wirePillSelection(targetsGroup);
+    const priorityGroup = cfg.priorityGroupId ? document.getElementById(cfg.priorityGroupId) : null;
+    wirePillSelection(priorityGroup);
+
+    let currentRating = cfg.defaultRating || 3;
     const ratingLabels = {
       1: '1 / 5 (Sangat Kurang)',
       2: '2 / 5 (Kurang)',
@@ -973,118 +1075,13 @@
       5: '5 / 5 (Sangat Puas)'
     };
 
-    function renderFeedbackProducts() {
-      if (!feedbackProductGrid) return;
-      feedbackProductGrid.innerHTML = PRODUCTS.map((prod) => {
-        const isSelected = selectedFeedbackProducts.some((item) => item.id === prod.id);
-        return `
-          <div class="fb-prod-card ${isSelected ? 'selected' : ''}" data-fb-prod-id="${prod.id}">
-            <div class="fb-prod-media">
-              <img src="${prod.image}" alt="${escapeHtml(prod.name)}" loading="lazy">
-            </div>
-            <div class="fb-prod-info">
-              <span class="fb-prod-cat">${escapeHtml(prod.categoryLabel)}</span>
-              <div class="fb-prod-name">${escapeHtml(prod.name)}</div>
-              <div class="fb-prod-price">${formatRupiah(prod.price)}</div>
-              <button type="button" class="fb-prod-btn">${isSelected ? '✓ Dipilih' : 'Pilih Produk'}</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      if (feedbackSelectedBanner) {
-        if (selectedFeedbackProducts.length) {
-          const chipsHtml = selectedFeedbackProducts
-            .map(
-              (prod) => `
-              <div class="fb-sel-chip">
-                <img src="${prod.image}" alt="${escapeHtml(prod.name)}">
-                <div>
-                  <strong>${escapeHtml(prod.name)}</strong>
-                  <span>${formatRupiah(prod.price)}</span>
-                </div>
-                <button type="button" class="fb-sel-remove" data-fb-remove-id="${prod.id}" aria-label="Hapus ${escapeHtml(prod.name)}">&times;</button>
-              </div>
-            `
-            )
-            .join('');
-
-          feedbackSelectedBanner.style.display = 'block';
-          feedbackSelectedBanner.innerHTML = `
-            <div class="fb-sel-header">
-              <small>Produk yang dipilih untuk dikritik / dikomplain (${selectedFeedbackProducts.length} produk):</small>
-              <button type="button" class="text-link-btn fb-sel-clear" id="fbClearProdBtn">Batalkan Semua</button>
-            </div>
-            <div class="fb-sel-chips">${chipsHtml}</div>
-          `;
-        } else {
-          feedbackSelectedBanner.style.display = 'none';
-          feedbackSelectedBanner.innerHTML = '';
-        }
-      }
-    }
-
-    if (feedbackProductGrid) {
-      feedbackProductGrid.addEventListener('click', (e) => {
-        const card = e.target.closest('[data-fb-prod-id]');
-        if (!card) return;
-        const id = card.dataset.fbProdId;
-        const existingIdx = selectedFeedbackProducts.findIndex((p) => p.id === id);
-        if (existingIdx >= 0) {
-          selectedFeedbackProducts.splice(existingIdx, 1);
-        } else {
-          const found = PRODUCTS.find((p) => p.id === id);
-          if (found) selectedFeedbackProducts.push(found);
-        }
-        renderFeedbackProducts();
-      });
-    }
-
-    if (feedbackSelectedBanner) {
-      feedbackSelectedBanner.addEventListener('click', (e) => {
-        const removeBtn = e.target.closest('[data-fb-remove-id]');
-        if (removeBtn) {
-          const id = removeBtn.dataset.fbRemoveId;
-          selectedFeedbackProducts = selectedFeedbackProducts.filter((p) => p.id !== id);
-          renderFeedbackProducts();
-          return;
-        }
-        if (e.target.closest('#fbClearProdBtn')) {
-          selectedFeedbackProducts = [];
-          renderFeedbackProducts();
-        }
-      });
-    }
-
-    renderFeedbackProducts();
-
-    const typeGroup = document.getElementById('feedbackTypeGroup');
-    if (typeGroup) {
-      typeGroup.addEventListener('change', () => {
-        typeGroup.querySelectorAll('.choice-pill').forEach((pill) => {
-          const input = pill.querySelector('input');
-          pill.classList.toggle('selected', Boolean(input && input.checked));
-        });
-      });
-    }
-
-    const targetsGroup = document.getElementById('feedbackTargetsGroup');
-    if (targetsGroup) {
-      targetsGroup.addEventListener('change', () => {
-        targetsGroup.querySelectorAll('.choice-pill').forEach((pill) => {
-          const input = pill.querySelector('input');
-          pill.classList.toggle('selected', Boolean(input && input.checked));
-        });
-      });
-    }
-
-    const ratingGroup = document.getElementById('feedbackRatingGroup');
-    const ratingText = document.getElementById('ratingText');
+    const ratingGroup = cfg.ratingGroupId ? document.getElementById(cfg.ratingGroupId) : null;
+    const ratingText = cfg.ratingTextId ? document.getElementById(cfg.ratingTextId) : null;
     if (ratingGroup) {
       ratingGroup.addEventListener('click', (e) => {
         const star = e.target.closest('.star-btn');
         if (!star) return;
-        currentRating = Number(star.dataset.rating || 4);
+        currentRating = Number(star.dataset.rating || 3);
         ratingGroup.querySelectorAll('.star-btn').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.rating) <= currentRating);
         });
@@ -1092,43 +1089,47 @@
       });
     }
 
-    feedbackForm.addEventListener('submit', (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const selectedTypeEl = feedbackForm.querySelector('input[name="feedbackType"]:checked');
-      const feedbackType = selectedTypeEl ? selectedTypeEl.value : 'Kritik';
       const checkedTargets = Array.from(
-        feedbackForm.querySelectorAll('input[name="feedbackTarget"]:checked')
+        form.querySelectorAll('input[name="target"]:checked')
       ).map((el) => el.value);
 
       if (!checkedTargets.length) {
-        showToast('Pilih minimal 1 bagian yang ingin dikritik atau dinilai.');
+        showToast(`Pilih minimal 1 topik ${cfg.kind.toLowerCase()} terlebih dahulu.`);
         return;
       }
 
-      const fbName = document.getElementById('fbName').value.trim() || 'Anonim';
-      const fbContact = document.getElementById('fbContact').value.trim();
-      const fbMessage = document.getElementById('fbMessage').value.trim();
+      const name = document.getElementById(cfg.nameId).value.trim() || 'Anonim';
+      const contact = document.getElementById(cfg.contactId).value.trim();
+      const message = document.getElementById(cfg.messageId).value.trim();
+      const orderCode = cfg.orderCodeId ? document.getElementById(cfg.orderCodeId).value.trim() : '';
+      const priorityEl = priorityGroup ? priorityGroup.querySelector('input:checked') : null;
+      const priority = priorityEl ? priorityEl.value : '';
 
-      const selectedProductsLines = selectedFeedbackProducts.length
-        ? [
-            `*Produk Terkait (${selectedFeedbackProducts.length}):*`,
-            ...selectedFeedbackProducts.map(
-              (prod, idx) => `${idx + 1}. ${prod.name} (${formatRupiah(prod.price)})`
-            )
-          ]
-        : [];
+      const productLines =
+        cfg.includeProducts && selectedFeedbackProducts.length
+          ? [
+              `*Produk Dikomplain (${selectedFeedbackProducts.length}):*`,
+              ...selectedFeedbackProducts.map(
+                (p, idx) => `${idx + 1}. ${p.name} (${formatRupiah(p.price)})`
+              )
+            ]
+          : [];
 
       const lines = [
-        `Halo *SportZone*, berikut *${feedbackType}* dari pelanggan:`,
+        `Halo *SportZone*, berikut *${cfg.kind}* dari pelanggan:`,
         '',
-        ...selectedProductsLines,
-        `*Bagian yang Dinilai:* ${checkedTargets.join(', ')}`,
-        `*Rating Kepuasan:* ${ratingLabels[currentRating]}`,
-        `*Pengirim:* ${fbName}`,
-        ...(fbContact ? [`*Kontak Balasan:* ${fbContact}`] : []),
+        ...productLines,
+        ...(orderCode ? [`*Kode Pesanan:* ${orderCode}`] : []),
+        `*${cfg.targetLabel}:* ${checkedTargets.join(', ')}`,
+        ...(ratingGroup ? [`*Rating Kepuasan:* ${ratingLabels[currentRating]}`] : []),
+        ...(priority ? [`*Prioritas Saran:* ${priority}`] : []),
+        `*Pengirim:* ${name}`,
+        ...(contact ? [`*Kontak Balasan:* ${contact}`] : []),
         '',
-        '*Isi Masukan:*',
-        fbMessage
+        `*Isi ${cfg.kind}:*`,
+        message
       ];
 
       const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -1136,66 +1137,121 @@
       try {
         const history = JSON.parse(localStorage.getItem('sportzone_feedback_history') || '[]');
         history.unshift({
-          feedbackType,
-          products: selectedFeedbackProducts.map((p) => p.name),
+          kind: cfg.kind,
+          products: cfg.includeProducts ? selectedFeedbackProducts.map((p) => p.name) : [],
           targets: checkedTargets,
-          rating: currentRating,
-          name: fbName,
-          message: fbMessage,
+          rating: ratingGroup ? currentRating : null,
+          priority: priority || null,
+          orderCode: orderCode || null,
+          name,
+          message,
           createdAt: new Date().toLocaleString('id-ID')
         });
-        localStorage.setItem('sportzone_feedback_history', JSON.stringify(history.slice(0, 10)));
+        localStorage.setItem('sportzone_feedback_history', JSON.stringify(history.slice(0, 15)));
       } catch {
         // Abaikan jika storage dibatasi
       }
 
-      const summaryBox = document.getElementById('feedbackSummaryBox');
-      const reopenBtn = document.getElementById('fbReopenWaBtn');
-      if (summaryBox) {
+      if (confirmBox) {
         const selectedProdText = selectedFeedbackProducts
           .map((p) => `${escapeHtml(p.name)} (${formatRupiah(p.price)})`)
           .join(', ');
-        summaryBox.innerHTML = `
-          <div class="invoice-meta-grid">
-            <div><small>Jenis Masukan</small><strong>${escapeHtml(feedbackType)}</strong></div>
-            <div><small>Penilaian</small><strong>${escapeHtml(ratingLabels[currentRating])}</strong></div>
-            <div><small>Pengirim</small><strong>${escapeHtml(fbName)}</strong></div>
-            <div><small>Bagian Dinilai</small><strong>${escapeHtml(checkedTargets.join(', '))}</strong></div>
-            ${selectedFeedbackProducts.length ? `<div class="invoice-span-2"><small>Produk Terkait (${selectedFeedbackProducts.length})</small><strong>${selectedProdText}</strong></div>` : ''}
-            <div class="invoice-span-2"><small>Pesan</small><strong>${escapeHtml(fbMessage)}</strong></div>
+
+        confirmBox.innerHTML = `
+          <div class="co-success-icon">✓</div>
+          <h3>Terima Kasih! ${escapeHtml(cfg.kind)} Anda Siap Dikirim</h3>
+          <p>Ringkasan ${escapeHtml(cfg.kind.toLowerCase())} sudah disusun rapi untuk tim SportZone:</p>
+          <div class="co-invoice-box">
+            <div class="invoice-meta-grid">
+              <div><small>Formulir</small><strong>${escapeHtml(cfg.kind)}</strong></div>
+              <div><small>Pengirim</small><strong>${escapeHtml(name)}</strong></div>
+              ${ratingGroup ? `<div><small>Penilaian</small><strong>${escapeHtml(ratingLabels[currentRating])}</strong></div>` : ''}
+              ${priority ? `<div><small>Prioritas</small><strong>${escapeHtml(priority)}</strong></div>` : ''}
+              ${orderCode ? `<div><small>Kode Pesanan</small><strong>${escapeHtml(orderCode)}</strong></div>` : ''}
+              <div class="invoice-span-2"><small>${escapeHtml(cfg.targetLabel)}</small><strong>${escapeHtml(checkedTargets.join(', '))}</strong></div>
+              ${cfg.includeProducts && selectedFeedbackProducts.length ? `<div class="invoice-span-2"><small>Produk Dikomplain (${selectedFeedbackProducts.length})</small><strong>${selectedProdText}</strong></div>` : ''}
+              <div class="invoice-span-2"><small>Detail ${escapeHtml(cfg.kind)}</small><strong>${escapeHtml(message)}</strong></div>
+            </div>
+          </div>
+          <div class="co-success-actions">
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">Kirim via WhatsApp</a>
+            <button type="button" class="btn btn-white co-border-btn" data-reset-form="${cfg.formId}">Kirim ${escapeHtml(cfg.kind)} Lain</button>
           </div>
         `;
-      }
-      if (reopenBtn) reopenBtn.href = waUrl;
 
-      feedbackForm.style.display = 'none';
-      if (feedbackConfirmation) feedbackConfirmation.style.display = 'block';
-      showToast('Terima kasih! Kritik & saran Anda siap dikirim ke WhatsApp.');
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-    });
-
-    const fbResetBtn = document.getElementById('fbResetBtn');
-    if (fbResetBtn) {
-      fbResetBtn.addEventListener('click', () => {
-        feedbackForm.reset();
-        feedbackForm.querySelectorAll('.choice-pill').forEach((pill) => {
-          const input = pill.querySelector('input');
-          pill.classList.toggle('selected', Boolean(input && input.checked));
-        });
-        currentRating = 4;
-        if (ratingGroup) {
-          ratingGroup.querySelectorAll('.star-btn').forEach((btn) => {
-            btn.classList.toggle('active', Number(btn.dataset.rating) <= 4);
+        const resetBtn = confirmBox.querySelector(`[data-reset-form="${cfg.formId}"]`);
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            form.reset();
+            form.querySelectorAll('.choice-pill').forEach((pill) => {
+              const input = pill.querySelector('input');
+              pill.classList.toggle('selected', Boolean(input && input.checked));
+            });
+            if (ratingGroup) {
+              currentRating = cfg.defaultRating || 3;
+              ratingGroup.querySelectorAll('.star-btn').forEach((btn) => {
+                btn.classList.toggle('active', Number(btn.dataset.rating) <= currentRating);
+              });
+              if (ratingText) ratingText.textContent = ratingLabels[currentRating];
+            }
+            if (cfg.includeProducts) {
+              selectedFeedbackProducts = [];
+              renderFeedbackProducts();
+            }
+            confirmBox.style.display = 'none';
+            form.style.display = 'block';
           });
         }
-        if (ratingText) ratingText.textContent = ratingLabels[4];
-        selectedFeedbackProducts = [];
-        renderFeedbackProducts();
-        if (feedbackConfirmation) feedbackConfirmation.style.display = 'none';
-        feedbackForm.style.display = 'block';
-      });
-    }
+
+        form.style.display = 'none';
+        confirmBox.style.display = 'block';
+      }
+
+      showToast(`${cfg.kind} Anda siap dikirim ke WhatsApp SportZone.`);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
   }
+
+  initFeedbackForm({
+    formId: 'formKritik',
+    confirmId: 'confirmKritik',
+    targetsGroupId: 'kritikTargetsGroup',
+    ratingGroupId: 'kritikRatingGroup',
+    ratingTextId: 'kritikRatingText',
+    defaultRating: 3,
+    nameId: 'kritikName',
+    contactId: 'kritikContact',
+    messageId: 'kritikMessage',
+    kind: 'Kritik',
+    targetLabel: 'Bagian yang Dikritik',
+    includeProducts: false
+  });
+
+  initFeedbackForm({
+    formId: 'formSaran',
+    confirmId: 'confirmSaran',
+    targetsGroupId: 'saranTargetsGroup',
+    priorityGroupId: 'saranPriorityGroup',
+    nameId: 'saranName',
+    contactId: 'saranContact',
+    messageId: 'saranMessage',
+    kind: 'Saran',
+    targetLabel: 'Topik Saran',
+    includeProducts: false
+  });
+
+  initFeedbackForm({
+    formId: 'formKomplain',
+    confirmId: 'confirmKomplain',
+    targetsGroupId: 'komplainTargetsGroup',
+    orderCodeId: 'komplainOrderCode',
+    nameId: 'komplainName',
+    contactId: 'komplainContact',
+    messageId: 'komplainMessage',
+    kind: 'Komplain',
+    targetLabel: 'Masalah Komplain',
+    includeProducts: true
+  });
 
   // Initial render
   renderProducts();
