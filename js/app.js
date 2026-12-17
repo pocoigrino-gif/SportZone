@@ -957,116 +957,164 @@
     });
   }
 
-  // Separated Kritik, Saran, & Komplain Forms (contact.html)
-  const feedbackProductGrid = document.getElementById('feedbackProductGrid');
-  const feedbackSelectedBanner = document.getElementById('feedbackSelectedBanner');
-  let selectedFeedbackProducts = [];
-
-  function renderFeedbackProducts() {
-    if (!feedbackProductGrid) return;
-    feedbackProductGrid.innerHTML = PRODUCTS.map((prod) => {
-      const isSelected = selectedFeedbackProducts.some((item) => item.id === prod.id);
-      return `
-        <div class="fb-prod-card ${isSelected ? 'selected' : ''}" data-fb-prod-id="${prod.id}">
-          <div class="fb-prod-media">
-            <img src="${prod.image}" alt="${escapeHtml(prod.name)}" loading="lazy">
-          </div>
-          <div class="fb-prod-info">
-            <span class="fb-prod-cat">${escapeHtml(prod.categoryLabel)}</span>
-            <div class="fb-prod-name">${escapeHtml(prod.name)}</div>
-            <div class="fb-prod-price">${formatRupiah(prod.price)}</div>
-            <button type="button" class="fb-prod-btn">${isSelected ? '✓ Dipilih' : 'Pilih Produk'}</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    if (feedbackSelectedBanner) {
-      if (selectedFeedbackProducts.length) {
-        const chipsHtml = selectedFeedbackProducts
-          .map(
-            (prod) => `
-            <div class="fb-sel-chip">
-              <img src="${prod.image}" alt="${escapeHtml(prod.name)}">
-              <div>
-                <strong>${escapeHtml(prod.name)}</strong>
-                <span>${formatRupiah(prod.price)}</span>
-              </div>
-              <button type="button" class="fb-sel-remove" data-fb-remove-id="${prod.id}" aria-label="Hapus ${escapeHtml(prod.name)}">&times;</button>
-            </div>
-          `
-          )
-          .join('');
-
-        feedbackSelectedBanner.style.display = 'block';
-        feedbackSelectedBanner.innerHTML = `
-          <div class="fb-sel-header">
-            <small>Produk yang dipilih untuk dikomplain (${selectedFeedbackProducts.length} produk):</small>
-            <button type="button" class="text-link-btn fb-sel-clear" id="fbClearProdBtn">Batalkan Semua</button>
-          </div>
-          <div class="fb-sel-chips">${chipsHtml}</div>
-        `;
-      } else {
-        feedbackSelectedBanner.style.display = 'none';
-        feedbackSelectedBanner.innerHTML = '';
+  // Unified Complaint & Service Form (contact.html)
+  const unifiedComplaintForm = document.getElementById('unifiedComplaintForm');
+  if (unifiedComplaintForm) {
+    const TOPIC_CONFIG = {
+      komplain: {
+        label: 'Komplain Produk',
+        pickerTitle: '1. Klik Produk yang Ingin Dikomplain (Bisa Pilih Lebih dari Satu)',
+        partTitle: '2. Pilih Bagian Keluhan (Produk, Pelayanan & Lainnya)',
+        submitText: 'Kirim Komplain & Catat Tiket via WhatsApp',
+        parts: [
+          {
+            id: 'produk',
+            label: 'Kualitas & Kondisi Produk',
+            desc: 'Kualitas Bahan, Jahitan & Lem: Kelayakan produk, kerapihan jahitan sepatu/jersey, kekuatan lem, dan kelengkapan isi paket.',
+            subIssues: ['Jahitan / lem kurang rapi', 'Produk cacat / lecet', 'Ukuran tidak sesuai pesanan', 'Salah kirim barang / varian', 'Sablon jersey tidak sesuai']
+          },
+          {
+            id: 'cs',
+            label: 'Admin & Customer Service',
+            desc: 'Pelayanan CS & Admin: Keramahan, kejelasan informasi stok/ukuran, dan kecepatan balasan saat konsultasi.',
+            subIssues: ['Respon admin lambat', 'Info stok kurang akurat', 'Kendala konsultasi custom jersey', 'Pelayanan kurang ramah']
+          },
+          {
+            id: 'pengiriman',
+            label: 'Pengiriman & Packing',
+            desc: 'Pengemasan & Ekspedisi: Kerapihan packing paket, keamanan dus sepatu, ketepatan waktu kurir, dan nomor resi.',
+            subIssues: ['Paket terlambat tiba', 'Dus / kemasan penyok', 'Barang kurang dalam paket', 'Kendala lacak resi']
+          },
+          {
+            id: 'pembayaran',
+            label: 'Website & Pembayaran',
+            desc: 'Sistem Order & Pembayaran: Kemudahan keranjang belanja, konfirmasi transfer/QRIS, dan kejelasan total biaya.',
+            subIssues: ['Kendala konfirmasi transfer', 'Kesulitan checkout di web', 'Info ongkir kurang jelas', 'Ajukan retur / tukar ukuran']
+          }
+        ]
+      },
+      tanya: {
+        label: 'Tanya Stok & Ukuran',
+        pickerTitle: '1. Klik Produk yang Ingin Ditanyakan (Opsional — Bisa Pilih Lebih dari Satu)',
+        partTitle: '2. Pilih Topik Pertanyaan Produk',
+        submitText: 'Tanyakan ke Admin via WhatsApp',
+        parts: [
+          {
+            id: 'stok',
+            label: 'Ketersediaan Stok & Size',
+            desc: 'Cek Stok Real-Time: Pastikan ukuran sepatu (39–44) atau ukuran jersey (S–XXL) tersedia sebelum checkout.',
+            subIssues: ['Cek stok ukuran sepatu', 'Cek stok warna / varian', 'Kapan barang restock']
+          },
+          {
+            id: 'sizechart',
+            label: 'Konsultasi Ukuran & Bahan',
+            desc: 'Panduan Ukuran & Tipe Lapangan: Rekomendasi sol FG, TF, atau IC serta jenis bahan dry-fit jersey.',
+            subIssues: ['Rekomendasi ukuran kaki (cm)', 'Pilih sol FG / TF / Futsal', 'Tanya detail bahan jersey']
+          },
+          {
+            id: 'custom',
+            label: 'Order Jersey Custom Tim',
+            desc: 'Jersey Klub & Komunitas: Minimal order, estimasi lama produksi, dan harga paket tim/lusinan.',
+            subIssues: ['Estimasi harga paket tim', 'Cetak nama & nomor punggung', 'Lama waktu pengerjaan']
+          },
+          {
+            id: 'kirim',
+            label: 'Estimasi Ongkir & COD',
+            desc: 'Pengiriman Solo Raya & Nasional: Tarif kurir instan Surakarta, ambil di toko, atau ekspedisi reguler.',
+            subIssues: ['Ambil langsung di toko', 'Kurir instan / COD Solo', 'Estimasi kirim luar kota']
+          }
+        ]
+      },
+      saran: {
+        label: 'Saran Layanan',
+        pickerTitle: '1. Klik Produk Terkait Saran Anda (Opsional — Bisa Pilih Lebih dari Satu)',
+        partTitle: '2. Pilih Bidang Saran Perbaikan',
+        submitText: 'Kirim Saran Layanan via WhatsApp',
+        parts: [
+          {
+            id: 'katalog',
+            label: 'Tambah Produk & Merek',
+            desc: 'Usulan Katalog Baru: Saran model sepatu bola/futsal, merek, warna jersey, atau aksesori baru di SportZone.',
+            subIssues: ['Tambah merek sepatu baru', 'Tambah variasi warna jersey', 'Tambah perlengkapan latihan', 'Sediakan ukuran besar (45+)']
+          },
+          {
+            id: 'promo',
+            label: 'Promo & Paket Tim',
+            desc: 'Penawaran & Diskon: Saran paket bundling sepatu + kaos kaki, diskon tim SSB, atau promo hari besar.',
+            subIssues: ['Promo bundling hemat', 'Diskon khusus tim / SSB', 'Voucher gratis ongkir']
+          },
+          {
+            id: 'web',
+            label: 'Fitur & Tampilan Website',
+            desc: 'Pengalaman Belanja Online: Kemudahan mencari produk, filter ukuran, dan alur keranjang checkout.',
+            subIssues: ['Tambah video review produk', 'Filter ukuran lebih lengkap', 'Tambahkan metode bayar otomatis']
+          },
+          {
+            id: 'layanan',
+            label: 'Layanan Toko & CS',
+            desc: 'Peningkatan Layanan: Jam operasional, garansi tukar ukuran, dan kecepatan respon admin WhatsApp.',
+            subIssues: ['Percepat proses custom jersey', 'Perpanjang jam layanan CS', 'Tambahkan titik COD baru']
+          }
+        ]
+      },
+      kritik: {
+        label: 'Kritik Toko',
+        pickerTitle: '1. Klik Produk yang Ingin Dikritik (Opsional — Bisa Pilih Lebih dari Satu)',
+        partTitle: '2. Pilih Aspek yang Ingin Dikritik',
+        submitText: 'Kirim Kritik Resmi via WhatsApp',
+        parts: [
+          {
+            id: 'mutu',
+            label: 'Mutu Barang & Harga',
+            desc: 'Evaluasi Produk & Harga: Kritik mengenai daya tahan barang, kesesuaian foto dengan asli, atau kesesuaian harga.',
+            subIssues: ['Kualitas bahan perlu ditingkatkan', 'Harga kurang bersaing', 'Foto produk kurang detail']
+          },
+          {
+            id: 'pelayanan',
+            label: 'Pelayanan Admin & Toko',
+            desc: 'Evaluasi Staf & Admin: Kritik terkait sikap pelayanan, ketelitian pencatatan order, dan kecepatan respon.',
+            subIssues: ['Admin kurang teliti mencatat order', 'Balasan chat terlalu lama', 'Penjelasan kurang lengkap']
+          },
+          {
+            id: 'operasional',
+            label: 'Pengiriman & Stok',
+            desc: 'Evaluasi Pengemasan & Stok: Kritik mengenai stok kosong mendadak atau kondisi kemasan saat diterima.',
+            subIssues: ['Stok produk sering habis', 'Pengiriman kurang cepat', 'Packing perlu lebih aman']
+          },
+          {
+            id: 'website',
+            label: 'Website & Navigasi',
+            desc: 'Evaluasi Tampilan Web: Kritik tentang kejelasan informasi, kecepatan halaman, atau kenyamanan di HP.',
+            subIssues: ['Informasi produk kurang jelas', 'Tampilan di HP perlu dirapikan', 'Panduan ukuran kurang menonjol']
+          }
+        ]
       }
-    }
-  }
+    };
 
-  if (feedbackProductGrid) {
-    feedbackProductGrid.addEventListener('click', (e) => {
-      const card = e.target.closest('[data-fb-prod-id]');
-      if (!card) return;
-      const id = card.dataset.fbProdId;
-      const existingIdx = selectedFeedbackProducts.findIndex((p) => p.id === id);
-      if (existingIdx >= 0) {
-        selectedFeedbackProducts.splice(existingIdx, 1);
-      } else {
-        const found = PRODUCTS.find((p) => p.id === id);
-        if (found) selectedFeedbackProducts.push(found);
-      }
-      renderFeedbackProducts();
-    });
-    renderFeedbackProducts();
-  }
+    const topicTabsEl = document.getElementById('complaintTopicTabs');
+    const pickerStepTitle = document.getElementById('pickerStepTitle');
+    const clearPickerBtn = document.getElementById('clearPickerBtn');
+    const pickerCatFilters = document.getElementById('pickerCatFilters');
+    const pickerProductGrid = document.getElementById('pickerProductGrid');
+    const pickerSelectedBar = document.getElementById('pickerSelectedBar');
+    const pickerSelectedLabel = document.getElementById('pickerSelectedLabel');
+    const pickerSelectedTags = document.getElementById('pickerSelectedTags');
+    const partStepTitle = document.getElementById('partStepTitle');
+    const complaintPartPills = document.getElementById('complaintPartPills');
+    const partDescriptionText = document.getElementById('partDescriptionText');
+    const complaintSubIssues = document.getElementById('complaintSubIssues');
+    const cpRatingGroup = document.getElementById('cpRatingGroup');
+    const cpRatingText = document.getElementById('cpRatingText');
+    const cpSubmitBtn = document.getElementById('cpSubmitBtn');
+    const ticketConfirmBox = document.getElementById('complaintTicketConfirm');
 
-  if (feedbackSelectedBanner) {
-    feedbackSelectedBanner.addEventListener('click', (e) => {
-      const removeBtn = e.target.closest('[data-fb-remove-id]');
-      if (removeBtn) {
-        const id = removeBtn.dataset.fbRemoveId;
-        selectedFeedbackProducts = selectedFeedbackProducts.filter((p) => p.id !== id);
-        renderFeedbackProducts();
-        return;
-      }
-      if (e.target.closest('#fbClearProdBtn')) {
-        selectedFeedbackProducts = [];
-        renderFeedbackProducts();
-      }
-    });
-  }
+    let activeTopic = 'komplain';
+    let pickerCategory = 'semua';
+    let selectedComplaintProducts = [];
+    let activePartIndex = 0;
+    let selectedSubIssues = new Set();
+    let cpRating = 4;
 
-  function wirePillSelection(container) {
-    if (!container) return;
-    container.addEventListener('change', () => {
-      container.querySelectorAll('.choice-pill').forEach((pill) => {
-        const input = pill.querySelector('input');
-        pill.classList.toggle('selected', Boolean(input && input.checked));
-      });
-    });
-  }
-
-  function initFeedbackForm(cfg) {
-    const form = document.getElementById(cfg.formId);
-    const confirmBox = document.getElementById(cfg.confirmId);
-    const targetsGroup = document.getElementById(cfg.targetsGroupId);
-    if (!form) return;
-
-    wirePillSelection(targetsGroup);
-    const priorityGroup = cfg.priorityGroupId ? document.getElementById(cfg.priorityGroupId) : null;
-    wirePillSelection(priorityGroup);
-
-    let currentRating = cfg.defaultRating || 3;
     const ratingLabels = {
       1: '1 / 5 (Sangat Kurang)',
       2: '2 / 5 (Kurang)',
@@ -1075,60 +1123,232 @@
       5: '5 / 5 (Sangat Puas)'
     };
 
-    const ratingGroup = cfg.ratingGroupId ? document.getElementById(cfg.ratingGroupId) : null;
-    const ratingText = cfg.ratingTextId ? document.getElementById(cfg.ratingTextId) : null;
-    if (ratingGroup) {
-      ratingGroup.addEventListener('click', (e) => {
-        const star = e.target.closest('.star-btn');
-        if (!star) return;
-        currentRating = Number(star.dataset.rating || 3);
-        ratingGroup.querySelectorAll('.star-btn').forEach((btn) => {
-          btn.classList.toggle('active', Number(btn.dataset.rating) <= currentRating);
+    function renderPickerGrid() {
+      if (!pickerProductGrid) return;
+      const list = PRODUCTS.filter(
+        (p) => pickerCategory === 'semua' || p.category === pickerCategory
+      );
+
+      pickerProductGrid.innerHTML = list
+        .map((prod) => {
+          const isSelected = selectedComplaintProducts.some((item) => item.id === prod.id);
+          return `
+            <div class="picker-item-card ${isSelected ? 'selected' : ''}" data-pick-id="${prod.id}">
+              <img src="${prod.image}" alt="${escapeHtml(prod.name)}" class="picker-item-thumb" loading="lazy">
+              <div class="picker-item-meta">
+                <div class="picker-item-name">${escapeHtml(prod.name)}</div>
+                <div class="picker-item-price">${formatRupiah(prod.price)}</div>
+              </div>
+              <span class="picker-checkbox ${isSelected ? 'checked' : ''}" aria-hidden="true">${isSelected ? '✓' : ''}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const count = selectedComplaintProducts.length;
+      if (clearPickerBtn) {
+        clearPickerBtn.style.display = count ? 'inline-block' : 'none';
+        clearPickerBtn.textContent = `Hapus Pilihan (${count})`;
+      }
+
+      if (pickerSelectedBar && pickerSelectedLabel && pickerSelectedTags) {
+        if (count) {
+          pickerSelectedBar.style.display = 'flex';
+          pickerSelectedLabel.textContent = `Produk dipilih (${count}):`;
+          pickerSelectedTags.innerHTML = selectedComplaintProducts
+            .map(
+              (prod) => `
+              <span class="selected-prod-tag">
+                <span>${escapeHtml(prod.name)}</span>
+                <button type="button" data-unpick-id="${prod.id}" aria-label="Hapus ${escapeHtml(prod.name)}">&times;</button>
+              </span>
+            `
+            )
+            .join('');
+        } else {
+          pickerSelectedBar.style.display = 'none';
+          pickerSelectedTags.innerHTML = '';
+        }
+      }
+    }
+
+    function renderPartsAndSubIssues() {
+      const cfg = TOPIC_CONFIG[activeTopic] || TOPIC_CONFIG.komplain;
+      if (pickerStepTitle) pickerStepTitle.textContent = cfg.pickerTitle;
+      if (partStepTitle) partStepTitle.textContent = cfg.partTitle;
+      if (cpSubmitBtn) cpSubmitBtn.textContent = cfg.submitText;
+
+      const parts = cfg.parts;
+      if (activePartIndex >= parts.length) activePartIndex = 0;
+
+      if (complaintPartPills) {
+        complaintPartPills.innerHTML = parts
+          .map(
+            (part, idx) =>
+              `<button type="button" class="part-pill ${idx === activePartIndex ? 'active' : ''}" data-part-idx="${idx}">${escapeHtml(part.label)}</button>`
+          )
+          .join('');
+      }
+
+      const activePart = parts[activePartIndex];
+      if (partDescriptionText && activePart) {
+        const colonIdx = activePart.desc.indexOf(':');
+        if (colonIdx > -1) {
+          const boldHead = escapeHtml(activePart.desc.slice(0, colonIdx + 1));
+          const restDesc = escapeHtml(activePart.desc.slice(colonIdx + 1));
+          partDescriptionText.innerHTML = `<strong>${boldHead}</strong>${restDesc}`;
+        } else {
+          partDescriptionText.textContent = activePart.desc;
+        }
+      }
+
+      if (complaintSubIssues && activePart) {
+        complaintSubIssues.innerHTML = activePart.subIssues
+          .map((issue) => {
+            const isSel = selectedSubIssues.has(issue);
+            return `
+              <label class="choice-pill ${isSel ? 'selected' : ''}">
+                <input type="checkbox" value="${escapeHtml(issue)}" ${isSel ? 'checked' : ''}>
+                <span>${escapeHtml(issue)}</span>
+              </label>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    if (topicTabsEl) {
+      topicTabsEl.addEventListener('click', (e) => {
+        const tab = e.target.closest('.topic-tab');
+        if (!tab) return;
+        activeTopic = tab.dataset.topic || 'komplain';
+        activePartIndex = 0;
+        selectedSubIssues.clear();
+        topicTabsEl.querySelectorAll('.topic-tab').forEach((btn) => {
+          const active = btn === tab;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
         });
-        if (ratingText) ratingText.textContent = ratingLabels[currentRating];
+        renderPartsAndSubIssues();
       });
     }
 
-    form.addEventListener('submit', (e) => {
+    if (pickerCatFilters) {
+      pickerCatFilters.addEventListener('click', (e) => {
+        const btn = e.target.closest('.picker-cat-btn');
+        if (!btn) return;
+        pickerCategory = btn.dataset.cat || 'semua';
+        pickerCatFilters.querySelectorAll('.picker-cat-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        renderPickerGrid();
+      });
+    }
+
+    if (pickerProductGrid) {
+      pickerProductGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-pick-id]');
+        if (!card) return;
+        const id = card.dataset.pickId;
+        const idx = selectedComplaintProducts.findIndex((p) => p.id === id);
+        if (idx >= 0) {
+          selectedComplaintProducts.splice(idx, 1);
+        } else {
+          const found = PRODUCTS.find((p) => p.id === id);
+          if (found) selectedComplaintProducts.push(found);
+        }
+        renderPickerGrid();
+      });
+    }
+
+    if (pickerSelectedTags) {
+      pickerSelectedTags.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-unpick-id]');
+        if (!btn) return;
+        const id = btn.dataset.unpickId;
+        selectedComplaintProducts = selectedComplaintProducts.filter((p) => p.id !== id);
+        renderPickerGrid();
+      });
+    }
+
+    if (clearPickerBtn) {
+      clearPickerBtn.addEventListener('click', () => {
+        selectedComplaintProducts = [];
+        renderPickerGrid();
+      });
+    }
+
+    if (complaintPartPills) {
+      complaintPartPills.addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-part-idx]');
+        if (!pill) return;
+        activePartIndex = Number(pill.dataset.partIdx || 0);
+        selectedSubIssues.clear();
+        renderPartsAndSubIssues();
+      });
+    }
+
+    if (complaintSubIssues) {
+      complaintSubIssues.addEventListener('change', (e) => {
+        const input = e.target;
+        if (!input || input.type !== 'checkbox') return;
+        if (input.checked) {
+          selectedSubIssues.add(input.value);
+        } else {
+          selectedSubIssues.delete(input.value);
+        }
+        const label = input.closest('.choice-pill');
+        if (label) label.classList.toggle('selected', input.checked);
+      });
+    }
+
+    if (cpRatingGroup) {
+      cpRatingGroup.addEventListener('click', (e) => {
+        const star = e.target.closest('.star-btn');
+        if (!star) return;
+        cpRating = Number(star.dataset.rating || 4);
+        cpRatingGroup.querySelectorAll('.star-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.rating) <= cpRating);
+        });
+        if (cpRatingText) cpRatingText.textContent = ratingLabels[cpRating];
+      });
+    }
+
+    unifiedComplaintForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const checkedTargets = Array.from(
-        form.querySelectorAll('input[name="target"]:checked')
-      ).map((el) => el.value);
+      const cfg = TOPIC_CONFIG[activeTopic] || TOPIC_CONFIG.komplain;
+      const activePart = cfg.parts[activePartIndex];
+      const name = document.getElementById('cpName').value.trim();
+      const contact = document.getElementById('cpContact').value.trim();
+      const orderCode = document.getElementById('cpOrderCode').value.trim();
+      const message = document.getElementById('cpMessage').value.trim();
 
-      if (!checkedTargets.length) {
-        showToast(`Pilih minimal 1 topik ${cfg.kind.toLowerCase()} terlebih dahulu.`);
-        return;
-      }
+      const now = new Date();
+      const ticketCode = `SZ-TKT-${String(now.getFullYear()).slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(100 + Math.random() * 900)}`;
+      const subList = Array.from(selectedSubIssues);
 
-      const name = document.getElementById(cfg.nameId).value.trim() || 'Anonim';
-      const contact = document.getElementById(cfg.contactId).value.trim();
-      const message = document.getElementById(cfg.messageId).value.trim();
-      const orderCode = cfg.orderCodeId ? document.getElementById(cfg.orderCodeId).value.trim() : '';
-      const priorityEl = priorityGroup ? priorityGroup.querySelector('input:checked') : null;
-      const priority = priorityEl ? priorityEl.value : '';
-
-      const productLines =
-        cfg.includeProducts && selectedFeedbackProducts.length
-          ? [
-              `*Produk Dikomplain (${selectedFeedbackProducts.length}):*`,
-              ...selectedFeedbackProducts.map(
-                (p, idx) => `${idx + 1}. ${p.name} (${formatRupiah(p.price)})`
-              )
-            ]
-          : [];
+      const productLines = selectedComplaintProducts.length
+        ? [
+            `*Produk Terpilih (${selectedComplaintProducts.length}):*`,
+            ...selectedComplaintProducts.map(
+              (p, i) => `${i + 1}. ${p.name} (${formatRupiah(p.price)})`
+            )
+          ]
+        : [];
 
       const lines = [
-        `Halo *SportZone*, berikut *${cfg.kind}* dari pelanggan:`,
+        `Halo *SportZone*, laporan baru dengan nomor tiket *#${ticketCode}*:`,
         '',
+        `*Topik Layanan:* ${cfg.label}`,
+        `*Bagian:* ${activePart ? activePart.label : '-'}`,
+        ...(subList.length ? [`*Detail Poin:* ${subList.join(', ')}`] : []),
         ...productLines,
         ...(orderCode ? [`*Kode Pesanan:* ${orderCode}`] : []),
-        `*${cfg.targetLabel}:* ${checkedTargets.join(', ')}`,
-        ...(ratingGroup ? [`*Rating Kepuasan:* ${ratingLabels[currentRating]}`] : []),
-        ...(priority ? [`*Prioritas Saran:* ${priority}`] : []),
-        `*Pengirim:* ${name}`,
-        ...(contact ? [`*Kontak Balasan:* ${contact}`] : []),
+        `*Penilaian Kepuasan:* ${ratingLabels[cpRating]}`,
+        `*Pelapor:* ${name}`,
+        `*Kontak:* ${contact}`,
         '',
-        `*Isi ${cfg.kind}:*`,
+        '*Detail Laporan:*',
         message
       ];
 
@@ -1137,121 +1357,81 @@
       try {
         const history = JSON.parse(localStorage.getItem('sportzone_feedback_history') || '[]');
         history.unshift({
-          kind: cfg.kind,
-          products: cfg.includeProducts ? selectedFeedbackProducts.map((p) => p.name) : [],
-          targets: checkedTargets,
-          rating: ratingGroup ? currentRating : null,
-          priority: priority || null,
+          ticketCode,
+          topic: cfg.label,
+          part: activePart ? activePart.label : '',
+          subIssues: subList,
+          products: selectedComplaintProducts.map((p) => p.name),
+          rating: cpRating,
           orderCode: orderCode || null,
           name,
+          contact,
           message,
-          createdAt: new Date().toLocaleString('id-ID')
+          createdAt: now.toLocaleString('id-ID')
         });
         localStorage.setItem('sportzone_feedback_history', JSON.stringify(history.slice(0, 15)));
       } catch {
         // Abaikan jika storage dibatasi
       }
 
-      if (confirmBox) {
-        const selectedProdText = selectedFeedbackProducts
+      if (ticketConfirmBox) {
+        const prodSummary = selectedComplaintProducts
           .map((p) => `${escapeHtml(p.name)} (${formatRupiah(p.price)})`)
           .join(', ');
 
-        confirmBox.innerHTML = `
+        ticketConfirmBox.innerHTML = `
           <div class="co-success-icon">✓</div>
-          <h3>Terima Kasih! ${escapeHtml(cfg.kind)} Anda Siap Dikirim</h3>
-          <p>Ringkasan ${escapeHtml(cfg.kind.toLowerCase())} sudah disusun rapi untuk tim SportZone:</p>
+          <span class="guarantee-pill">TIKET RESMI #${escapeHtml(ticketCode)}</span>
+          <h3>Laporan Anda Berhasil Dicatat</h3>
+          <p>Admin SportZone akan meninjau laporan Anda maksimal dalam 1×24 jam. Klik tombol di bawah jika WhatsApp belum terbuka otomatis.</p>
           <div class="co-invoice-box">
             <div class="invoice-meta-grid">
-              <div><small>Formulir</small><strong>${escapeHtml(cfg.kind)}</strong></div>
-              <div><small>Pengirim</small><strong>${escapeHtml(name)}</strong></div>
-              ${ratingGroup ? `<div><small>Penilaian</small><strong>${escapeHtml(ratingLabels[currentRating])}</strong></div>` : ''}
-              ${priority ? `<div><small>Prioritas</small><strong>${escapeHtml(priority)}</strong></div>` : ''}
-              ${orderCode ? `<div><small>Kode Pesanan</small><strong>${escapeHtml(orderCode)}</strong></div>` : ''}
-              <div class="invoice-span-2"><small>${escapeHtml(cfg.targetLabel)}</small><strong>${escapeHtml(checkedTargets.join(', '))}</strong></div>
-              ${cfg.includeProducts && selectedFeedbackProducts.length ? `<div class="invoice-span-2"><small>Produk Dikomplain (${selectedFeedbackProducts.length})</small><strong>${selectedProdText}</strong></div>` : ''}
-              <div class="invoice-span-2"><small>Detail ${escapeHtml(cfg.kind)}</small><strong>${escapeHtml(message)}</strong></div>
+              <div><small>Nomor Tiket</small><strong>#${escapeHtml(ticketCode)}</strong></div>
+              <div><small>Topik Layanan</small><strong>${escapeHtml(cfg.label)}</strong></div>
+              <div><small>Bagian</small><strong>${escapeHtml(activePart ? activePart.label : '-')}</strong></div>
+              <div><small>Pelapor</small><strong>${escapeHtml(name)} (${escapeHtml(contact)})</strong></div>
+              ${subList.length ? `<div class="invoice-span-2"><small>Poin Spesifik</small><strong>${escapeHtml(subList.join(', '))}</strong></div>` : ''}
+              ${selectedComplaintProducts.length ? `<div class="invoice-span-2"><small>Produk Dipilih (${selectedComplaintProducts.length})</small><strong>${prodSummary}</strong></div>` : ''}
+              <div class="invoice-span-2"><small>Detail Laporan</small><strong>${escapeHtml(message)}</strong></div>
             </div>
           </div>
           <div class="co-success-actions">
             <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">Kirim via WhatsApp</a>
-            <button type="button" class="btn btn-white co-border-btn" data-reset-form="${cfg.formId}">Kirim ${escapeHtml(cfg.kind)} Lain</button>
+            <button type="button" class="btn btn-white co-border-btn" id="resetUnifiedTicketBtn">Buat Laporan Baru</button>
           </div>
         `;
 
-        const resetBtn = confirmBox.querySelector(`[data-reset-form="${cfg.formId}"]`);
+        const resetBtn = document.getElementById('resetUnifiedTicketBtn');
         if (resetBtn) {
           resetBtn.addEventListener('click', () => {
-            form.reset();
-            form.querySelectorAll('.choice-pill').forEach((pill) => {
-              const input = pill.querySelector('input');
-              pill.classList.toggle('selected', Boolean(input && input.checked));
-            });
-            if (ratingGroup) {
-              currentRating = cfg.defaultRating || 3;
-              ratingGroup.querySelectorAll('.star-btn').forEach((btn) => {
-                btn.classList.toggle('active', Number(btn.dataset.rating) <= currentRating);
+            unifiedComplaintForm.reset();
+            selectedComplaintProducts = [];
+            selectedSubIssues.clear();
+            cpRating = 4;
+            if (cpRatingGroup) {
+              cpRatingGroup.querySelectorAll('.star-btn').forEach((btn) => {
+                btn.classList.toggle('active', Number(btn.dataset.rating) <= 4);
               });
-              if (ratingText) ratingText.textContent = ratingLabels[currentRating];
             }
-            if (cfg.includeProducts) {
-              selectedFeedbackProducts = [];
-              renderFeedbackProducts();
-            }
-            confirmBox.style.display = 'none';
-            form.style.display = 'block';
+            if (cpRatingText) cpRatingText.textContent = ratingLabels[4];
+            renderPickerGrid();
+            renderPartsAndSubIssues();
+            ticketConfirmBox.style.display = 'none';
+            unifiedComplaintForm.style.display = 'block';
           });
         }
 
-        form.style.display = 'none';
-        confirmBox.style.display = 'block';
+        unifiedComplaintForm.style.display = 'none';
+        ticketConfirmBox.style.display = 'block';
       }
 
-      showToast(`${cfg.kind} Anda siap dikirim ke WhatsApp SportZone.`);
+      showToast(`Tiket #${ticketCode} siap dikirim ke WhatsApp SportZone.`);
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     });
+
+    renderPickerGrid();
+    renderPartsAndSubIssues();
   }
-
-  initFeedbackForm({
-    formId: 'formKritik',
-    confirmId: 'confirmKritik',
-    targetsGroupId: 'kritikTargetsGroup',
-    ratingGroupId: 'kritikRatingGroup',
-    ratingTextId: 'kritikRatingText',
-    defaultRating: 3,
-    nameId: 'kritikName',
-    contactId: 'kritikContact',
-    messageId: 'kritikMessage',
-    kind: 'Kritik',
-    targetLabel: 'Bagian yang Dikritik',
-    includeProducts: false
-  });
-
-  initFeedbackForm({
-    formId: 'formSaran',
-    confirmId: 'confirmSaran',
-    targetsGroupId: 'saranTargetsGroup',
-    priorityGroupId: 'saranPriorityGroup',
-    nameId: 'saranName',
-    contactId: 'saranContact',
-    messageId: 'saranMessage',
-    kind: 'Saran',
-    targetLabel: 'Topik Saran',
-    includeProducts: false
-  });
-
-  initFeedbackForm({
-    formId: 'formKomplain',
-    confirmId: 'confirmKomplain',
-    targetsGroupId: 'komplainTargetsGroup',
-    orderCodeId: 'komplainOrderCode',
-    nameId: 'komplainName',
-    contactId: 'komplainContact',
-    messageId: 'komplainMessage',
-    kind: 'Komplain',
-    targetLabel: 'Masalah Komplain',
-    includeProducts: true
-  });
 
   // Initial render
   renderProducts();

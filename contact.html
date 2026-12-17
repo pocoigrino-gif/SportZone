@@ -182,200 +182,112 @@
 
     <section class="section section-tinted" id="kritik-saran">
       <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Kritik, Saran &amp; Komplain Pelanggan</h2>
-          <div class="title-divider"></div>
-          <p class="section-subtitle">Formulir dipisah sesuai keperluan Anda agar penanganan lebih fokus dan cepat oleh tim SportZone.</p>
-          <div class="feedback-jump-links">
-            <a href="#card-kritik" class="jump-pill">1. Formulir Kritik</a>
-            <a href="#card-saran" class="jump-pill jump-pill-orange">2. Formulir Saran</a>
-            <a href="#card-komplain" class="jump-pill jump-pill-red">3. Formulir Komplain</a>
-          </div>
-        </div>
-
-        <div class="feedback-stack">
-          <!-- 1. FORMULIR KRITIK -->
-          <div class="feedback-card feedback-card-kritik" id="card-kritik">
-            <div class="fb-card-header">
-              <span class="fb-badge fb-badge-blue">Formulir Kritik</span>
-              <h3>Sampaikan Kritik Anda</h3>
-              <p>Beri tahu kami kekurangan pada produk, pengiriman, atau pelayanan agar dapat segera kami evaluasi.</p>
-            </div>
-
-            <form id="formKritik" class="feedback-form">
-              <div class="feedback-grid">
-                <div class="feedback-left">
-                  <div class="feedback-block">
-                    <span class="feedback-label">Pilih Bagian yang Dikritik * <small>(boleh pilih lebih dari satu)</small></span>
-                    <div class="feedback-targets-group" id="kritikTargetsGroup">
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Kualitas Bahan Produk"><span>Kualitas Bahan Produk</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Jahitan & Lem Sepatu"><span>Jahitan &amp; Lem Sepatu</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Kesesuaian Ukuran (Size)"><span>Kesesuaian Ukuran (Size)</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Pelayanan Customer Service"><span>Pelayanan Customer Service</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Kecepatan Respon Admin"><span>Kecepatan Respon Admin</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Harga Produk"><span>Harga Produk</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Keamanan Pengemasan (Packing)"><span>Keamanan Pengemasan</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Kecepatan Pengiriman"><span>Kecepatan Pengiriman</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Ketersediaan Stok & Warna"><span>Ketersediaan Stok &amp; Warna</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Tampilan & Navigasi Website"><span>Tampilan &amp; Navigasi Website</span></label>
-                    </div>
-                  </div>
-
-                  <div class="feedback-block">
-                    <span class="feedback-label">Penilaian Kepuasan Saat Ini</span>
-                    <div class="rating-row" id="kritikRatingGroup" role="radiogroup" aria-label="Rating kepuasan kritik">
-                      <button type="button" class="star-btn active" data-rating="1" aria-label="1 bintang">★</button>
-                      <button type="button" class="star-btn active" data-rating="2" aria-label="2 bintang">★</button>
-                      <button type="button" class="star-btn active" data-rating="3" aria-label="3 bintang">★</button>
-                      <button type="button" class="star-btn" data-rating="4" aria-label="4 bintang">★</button>
-                      <button type="button" class="star-btn" data-rating="5" aria-label="5 bintang">★</button>
-                      <span class="rating-text" id="kritikRatingText">3 / 5 (Cukup)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="feedback-right">
-                  <div class="form-group">
-                    <label for="kritikName">Nama Anda (opsional, boleh Anonim)</label>
-                    <input type="text" id="kritikName" placeholder="Contoh: Budi Santoso / Anonim">
-                  </div>
-                  <div class="form-group">
-                    <label for="kritikContact">No. WhatsApp / Email (opsional)</label>
-                    <input type="text" id="kritikContact" placeholder="Contoh: 081234567890">
-                  </div>
-                  <div class="form-group">
-                    <label for="kritikMessage">Detail Kritik Anda *</label>
-                    <textarea id="kritikMessage" rows="4" placeholder="Tuliskan kritik secara jelas agar tim kami mudah menindaklanjutinya..." required></textarea>
-                  </div>
-                  <button type="submit" class="btn btn-primary btn-full">Kirim Kritik ke WhatsApp</button>
-                </div>
-              </div>
-            </form>
-
-            <div class="feedback-confirmation" id="confirmKritik" style="display: none;"></div>
+        <div class="complaint-shell">
+          <div class="complaint-header">
+            <h2>Formulir Komplain &amp; Layanan Pelanggan</h2>
+            <p>Setiap laporan tercatat dengan nomor tiket resmi &amp; langsung ditinjau admin SportZone.</p>
+            <span class="guarantee-pill">GARANSI RESPON 1×24 JAM</span>
           </div>
 
-          <!-- 2. FORMULIR SARAN -->
-          <div class="feedback-card feedback-card-saran" id="card-saran">
-            <div class="fb-card-header">
-              <span class="fb-badge fb-badge-orange">Formulir Saran</span>
-              <h3>Berikan Saran &amp; Ide Perbaikan</h3>
-              <p>Punya masukan untuk menambah produk, promo, atau peningkatan layanan SportZone? Beri tahu kami di sini.</p>
+          <div class="complaint-topic-wrap">
+            <span class="complaint-label">Pilih Topik Layanan</span>
+            <div class="topic-tabs" id="complaintTopicTabs" role="tablist" aria-label="Pilih topik layanan">
+              <button type="button" class="topic-tab active" data-topic="komplain" role="tab" aria-selected="true">Komplain Produk</button>
+              <button type="button" class="topic-tab" data-topic="tanya" role="tab" aria-selected="false">Tanya Stok &amp; Ukuran</button>
+              <button type="button" class="topic-tab" data-topic="saran" role="tab" aria-selected="false">Saran Layanan</button>
+              <button type="button" class="topic-tab" data-topic="kritik" role="tab" aria-selected="false">Kritik Toko</button>
             </div>
-
-            <form id="formSaran" class="feedback-form">
-              <div class="feedback-grid">
-                <div class="feedback-left">
-                  <div class="feedback-block">
-                    <span class="feedback-label">Pilih Topik Saran * <small>(boleh pilih lebih dari satu)</small></span>
-                    <div class="feedback-targets-group" id="saranTargetsGroup">
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Tambah Merek & Varian Sepatu"><span>Tambah Merek &amp; Varian Sepatu</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Tambah Pilihan Jersey & Apparel"><span>Tambah Pilihan Jersey &amp; Apparel</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Tambah Promo & Diskon Tim"><span>Tambah Promo &amp; Diskon Tim</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Perbanyak Pilihan Pembayaran"><span>Perbanyak Pilihan Pembayaran</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Perbanyak Pilihan Ekspedisi"><span>Perbanyak Pilihan Ekspedisi</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Tambah Panduan Ukuran Detail"><span>Tambah Panduan Ukuran Detail</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Percepat Proses Jersey Custom"><span>Percepat Proses Jersey Custom</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Tingkatkan Fitur Keranjang & Checkout"><span>Tingkatkan Keranjang &amp; Checkout</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Tambah Video Review Produk"><span>Tambah Video Review Produk</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Saran Layanan Toko Lainnya"><span>Saran Layanan Toko Lainnya</span></label>
-                    </div>
-                  </div>
-
-                  <div class="feedback-block">
-                    <span class="feedback-label">Tingkat Prioritas Saran</span>
-                    <div class="feedback-type-group" id="saranPriorityGroup">
-                      <label class="choice-pill selected"><input type="radio" name="priority" value="Ide / Masukan" checked><span>Ide / Masukan</span></label>
-                      <label class="choice-pill"><input type="radio" name="priority" value="Cukup Penting"><span>Cukup Penting</span></label>
-                      <label class="choice-pill"><input type="radio" name="priority" value="Sangat Diharapkan"><span>Sangat Diharapkan</span></label>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="feedback-right">
-                  <div class="form-group">
-                    <label for="saranName">Nama Anda (opsional)</label>
-                    <input type="text" id="saranName" placeholder="Contoh: Dimas / Anonim">
-                  </div>
-                  <div class="form-group">
-                    <label for="saranContact">No. WhatsApp / Email (opsional)</label>
-                    <input type="text" id="saranContact" placeholder="Contoh: 081234567890">
-                  </div>
-                  <div class="form-group">
-                    <label for="saranMessage">Detail Saran Anda *</label>
-                    <textarea id="saranMessage" rows="4" placeholder="Tuliskan saran atau produk baru yang Anda harapkan tersedia di SportZone..." required></textarea>
-                  </div>
-                  <button type="submit" class="btn btn-orange btn-full">Kirim Saran ke WhatsApp</button>
-                </div>
-              </div>
-            </form>
-
-            <div class="feedback-confirmation" id="confirmSaran" style="display: none;"></div>
           </div>
 
-          <!-- 3. FORMULIR KELUHAN / KOMPLAIN -->
-          <div class="feedback-card feedback-card-komplain" id="card-komplain">
-            <div class="fb-card-header">
-              <span class="fb-badge fb-badge-red">Formulir Komplain</span>
-              <h3>Ajukan Keluhan / Komplain Produk &amp; Pesanan</h3>
-              <p>Pilih satu atau lebih foto produk yang bermasalah di bawah ini, lalu isi detail komplain agar Customer Service segera menindaklanjuti.</p>
-            </div>
-
-            <div class="feedback-product-strip">
-              <div class="feedback-product-head">
-                <h4>Pilih Foto Produk yang Dikomplain <small>(Opsional — bisa pilih lebih dari satu produk)</small></h4>
+          <form id="unifiedComplaintForm" class="complaint-form">
+            <!-- Langkah 1: Pilih Produk -->
+            <div class="picker-panel">
+              <div class="picker-head">
+                <div class="picker-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                  </svg>
+                  <span id="pickerStepTitle">1. Klik Produk yang Ingin Dikomplain (Bisa Pilih Lebih dari Satu)</span>
+                </div>
+                <button type="button" class="clear-selection-link" id="clearPickerBtn" style="display: none;">Hapus Pilihan (0)</button>
               </div>
-              <div class="feedback-product-grid" id="feedbackProductGrid">
+
+              <div class="picker-cat-pills" id="pickerCatFilters">
+                <button type="button" class="picker-cat-btn active" data-cat="semua">Semua Produk</button>
+                <button type="button" class="picker-cat-btn" data-cat="sepatu">Sepatu</button>
+                <button type="button" class="picker-cat-btn" data-cat="jersey">Jersey</button>
+                <button type="button" class="picker-cat-btn" data-cat="bola">Bola</button>
+                <button type="button" class="picker-cat-btn" data-cat="perlengkapan">Tas &amp; Aksesori</button>
+              </div>
+
+              <div class="picker-scroll-grid" id="pickerProductGrid">
                 <!-- Diisi otomatis oleh js/app.js -->
               </div>
-              <div class="feedback-selected-banner" id="feedbackSelectedBanner" style="display: none;"></div>
+
+              <div class="picker-selected-bar" id="pickerSelectedBar" style="display: none;">
+                <span class="picker-selected-label" id="pickerSelectedLabel">Produk dipilih (0):</span>
+                <div class="picker-selected-tags" id="pickerSelectedTags"></div>
+              </div>
             </div>
 
-            <form id="formKomplain" class="feedback-form">
-              <div class="feedback-grid">
-                <div class="feedback-left">
-                  <div class="feedback-block">
-                    <span class="feedback-label">Pilih Masalah Komplain * <small>(boleh pilih lebih dari satu)</small></span>
-                    <div class="feedback-targets-group" id="komplainTargetsGroup">
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Ukuran Produk Tidak Sesuai"><span>Ukuran Tidak Sesuai</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Produk Cacat / Rusak"><span>Produk Cacat / Rusak</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Salah Kirim Barang / Varian"><span>Salah Kirim Barang</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Barang Kurang / Tidak Lengkap"><span>Barang Kurang / Tidak Lengkap</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Keterlambatan Pengiriman"><span>Keterlambatan Pengiriman</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Kemasan Rusak Saat Diterima"><span>Kemasan Rusak</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Sablon / Custom Jersey Salah"><span>Custom Jersey Tidak Sesuai</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Kendala Pembayaran / Konfirmasi"><span>Kendala Pembayaran</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Permintaan Tukar Ukuran / Retur"><span>Ajukan Tukar Ukuran / Retur</span></label>
-                      <label class="choice-pill"><input type="checkbox" name="target" value="Admin CS Kurang Responsif"><span>Admin CS Kurang Responsif</span></label>
-                    </div>
-                  </div>
+            <!-- Langkah 2: Pilih Bagian Keluhan -->
+            <div class="complaint-step-block">
+              <span class="complaint-label" id="partStepTitle">2. Pilih Bagian Keluhan (Produk, Pelayanan &amp; Lainnya)</span>
+              <div class="part-pills" id="complaintPartPills">
+                <!-- Diisi otomatis sesuai topik oleh js/app.js -->
+              </div>
+              <p class="part-description" id="partDescriptionText"></p>
 
-                  <div class="feedback-block">
-                    <label class="feedback-label" for="komplainOrderCode">Kode Pesanan (opsional)</label>
-                    <input type="text" id="komplainOrderCode" class="co-inline-input" placeholder="Contoh: #SZ-261212-104">
-                  </div>
-                </div>
-
-                <div class="feedback-right">
-                  <div class="form-group">
-                    <label for="komplainName">Nama Lengkap Pelanggan *</label>
-                    <input type="text" id="komplainName" placeholder="Contoh: Rizky Pratama" required>
-                  </div>
-                  <div class="form-group">
-                    <label for="komplainContact">No. WhatsApp / Email Aktif *</label>
-                    <input type="text" id="komplainContact" placeholder="Contoh: 081234567890 (agar bisa dihubungi CS)" required>
-                  </div>
-                  <div class="form-group">
-                    <label for="komplainMessage">Detail Keluhan / Komplain Anda *</label>
-                    <textarea id="komplainMessage" rows="4" placeholder="Jelaskan kendala produk atau pesanan yang dialami serta solusi yang diharapkan..." required></textarea>
-                  </div>
-                  <button type="submit" class="btn btn-whatsapp btn-full">Kirim Komplain ke Customer Service (WA)</button>
+              <div class="subissue-wrap">
+                <span class="subissue-label">Detail kendala / poin spesifik <small>(boleh pilih lebih dari satu)</small>:</span>
+                <div class="feedback-targets-group" id="complaintSubIssues">
+                  <!-- Diisi otomatis sesuai bagian oleh js/app.js -->
                 </div>
               </div>
-            </form>
+            </div>
 
-            <div class="feedback-confirmation" id="confirmKomplain" style="display: none;"></div>
-          </div>
+            <!-- Langkah 3: Identitas, Rating & Detail -->
+            <div class="complaint-step-block">
+              <span class="complaint-label">3. Lengkapi Data Pelapor &amp; Detail Laporan</span>
+
+              <div class="complaint-fields-grid">
+                <div class="form-group">
+                  <label for="cpName">Nama Pelanggan *</label>
+                  <input type="text" id="cpName" placeholder="Contoh: Rizky Pratama" required>
+                </div>
+                <div class="form-group">
+                  <label for="cpContact">No. WhatsApp / Email Aktif *</label>
+                  <input type="text" id="cpContact" placeholder="Contoh: 081234567890" required>
+                </div>
+                <div class="form-group">
+                  <label for="cpOrderCode">Kode Pesanan (opsional)</label>
+                  <input type="text" id="cpOrderCode" placeholder="Contoh: #SZ-261217-104">
+                </div>
+                <div class="form-group">
+                  <label>Penilaian Kepuasan</label>
+                  <div class="rating-row" id="cpRatingGroup" role="radiogroup" aria-label="Rating kepuasan">
+                    <button type="button" class="star-btn active" data-rating="1" aria-label="1 bintang">★</button>
+                    <button type="button" class="star-btn active" data-rating="2" aria-label="2 bintang">★</button>
+                    <button type="button" class="star-btn active" data-rating="3" aria-label="3 bintang">★</button>
+                    <button type="button" class="star-btn active" data-rating="4" aria-label="4 bintang">★</button>
+                    <button type="button" class="star-btn" data-rating="5" aria-label="5 bintang">★</button>
+                    <span class="rating-text" id="cpRatingText">4 / 5 (Baik)</span>
+                  </div>
+                </div>
+                <div class="form-group co-span-2">
+                  <label for="cpMessage">Ceritakan Detail Keluhan / Pertanyaan / Saran Anda *</label>
+                  <textarea id="cpMessage" rows="4" placeholder="Jelaskan kendala produk (ukuran, kondisi barang, pengiriman) atau masukan Anda..." required></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="cpSubmitBtn">Kirim Komplain &amp; Catat Tiket via WhatsApp</button>
+            </div>
+          </form>
+
+          <!-- Konfirmasi Tiket -->
+          <div class="feedback-confirmation" id="complaintTicketConfirm" style="display: none;"></div>
         </div>
       </div>
     </section>
